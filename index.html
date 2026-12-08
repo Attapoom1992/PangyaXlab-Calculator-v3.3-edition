@@ -1,0 +1,2115 @@
+<!DOCTYPE html>
+<html lang="th" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pangya Pro Shot Calculator (v3.3)</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Prompt', 'Inter', 'sans-serif'],
+                        mono: ['Inter', 'monospace'],
+                    },
+                    colors: {
+                        pangya: {
+                            dark: '#080D1A',
+                            card: '#11192E',
+                            panel: '#19243E',
+                            cyan: '#00E5FF',
+                            emerald: '#10B981',
+                            gold: '#F59E0B',
+                            rose: '#F43F5E',
+                            violet: '#8B5CF6'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        :root {
+            --bg-dark: #080D1A;
+            --bg-card: #11192E;
+            --text-main: #F8FAFC;
+            --text-muted: #94A3B8;
+            --accent-cyan: #00E5FF;
+            --accent-emerald: #10B981;
+        }
+        body {
+            background-color: #080D1A;
+            color: #F8FAFC;
+            font-family: 'Prompt', 'Inter', system-ui, -apple-system, sans-serif;
+            -webkit-tap-highlight-color: transparent;
+            overscroll-behavior-y: contain;
+        }
+        ::-webkit-scrollbar { width: 5px; height: 5px; }
+        ::-webkit-scrollbar-track { background: #080D1A; }
+        ::-webkit-scrollbar-thumb { background: #334155; border-radius: 9999px; }
+
+        input[type=number]::-webkit-inner-spin-button,
+        input[type=number]::-webkit-outer-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+        input[type=number] {
+            -moz-appearance: textfield;
+        }
+
+        /* Prevent page scrolling while dragging on the 360 wind wheel */
+        #windCanvas {
+            touch-action: none;
+            cursor: grab;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+        #windCanvas:active {
+            cursor: grabbing;
+        }
+
+        .clean-white-card {
+            box-shadow: 0 12px 32px -4px rgba(0, 0, 0, 0.45), 0 4px 12px -2px rgba(0, 229, 255, 0.12);
+        }
+    </style>
+</head>
+<body class="min-h-screen pb-12 selection:bg-cyan-500 selection:text-slate-950">
+
+    <!-- Top Header -->
+    <header class="sticky top-0 z-30 bg-pangya-dark/90 backdrop-blur-md border-b border-slate-800/90 px-4 py-3">
+        <div class="max-w-xl mx-auto flex items-center justify-between">
+            <div class="flex items-center gap-2.5">
+                <div class="w-9 h-9 rounded-xl bg-gradient-to-tr from-emerald-500 to-cyan-400 flex items-center justify-center shadow-lg shadow-cyan-500/20">
+                    <svg class="w-5 h-5 text-slate-950" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M3 21h18M6 21V4l11 4-11 4" />
+                    </svg>
+                </div>
+                <div>
+                    <h1 class="text-sm sm:text-base font-bold tracking-tight text-white leading-tight flex flex-wrap items-center gap-1.5">
+                        <span>Pangya Pro Shot Calculator</span>
+                        <span class="text-[10px] px-2 py-0.5 rounded bg-cyan-500/20 text-cyan-300 font-bold border border-cyan-500/40">v3.3</span>
+                    </h1>
+                    <p class="text-[11px] text-slate-400">Spin 10 • ฐานกรีน 1.18x • ระยะดั๊ง & ไลน์โทมาฮอว์ค/สไปค์ (v3.3)</p>
+                </div>
+            </div>
+            <button id="resetBtn" type="button" class="px-3 py-1.5 rounded-lg bg-slate-800/90 hover:bg-slate-700 active:scale-95 text-xs font-medium text-slate-300 border border-slate-700 transition flex items-center gap-1.5 shrink-0">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+                </svg>
+                รีเซ็ต
+            </button>
+        </div>
+    </header>
+
+    <main class="max-w-xl mx-auto px-3.5 pt-4 space-y-4">
+
+        <!-- 1. REAL-TIME RESULT DASHBOARD (CLEAN WHITE THEME) -->
+        <section class="rounded-2xl bg-white text-slate-900 border border-slate-200 p-4 clean-white-card transition-all">
+            <div class="flex items-center justify-between gap-2 mb-2.5 pb-2 border-b border-slate-100">
+                <span class="text-xs font-bold uppercase tracking-wider text-slate-800 flex items-center gap-1.5">
+                    <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse"></span>
+                    ผลลัพธ์การคำนวณช็อต (v3.3 Engine)
+                </span>
+                <span id="clubStatusBadge" class="text-[11px] font-mono font-bold px-2.5 py-0.5 rounded-md bg-slate-100 text-slate-800 border border-slate-300">
+                    1W (0.0y) • สปิน 10
+                </span>
+            </div>
+
+            <!-- Over-Range Club Warning Banner -->
+            <div id="overRangeAlert" class="hidden mb-2.5 px-3 py-2 rounded-xl bg-rose-50 border border-rose-300 text-rose-800 text-xs font-medium flex items-center justify-between gap-2">
+                <div class="flex items-center gap-1.5">
+                    <span class="text-base">⚠️</span>
+                    <span id="overRangeAlertText">เกินระยะ 100% ของไม้ปัจจุบัน</span>
+                </div>
+                <button type="button" id="quickSwitch1WBtn" class="hidden px-2.5 py-1 rounded-lg bg-rose-600 text-white text-[11px] font-bold shrink-0 hover:bg-rose-700 active:scale-95">
+                    สลับไป 1W
+                </button>
+            </div>
+
+            <!-- 4 Key Metrics Grid -->
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 my-3">
+                <!-- 1. Recommended Power % -->
+                <div class="bg-emerald-50/90 rounded-xl p-2.5 border border-emerald-200 text-center">
+                    <div class="text-[11px] font-semibold text-emerald-800 mb-0.5">แรงตีที่ต้องใช้ (%)</div>
+                    <div id="resPowerPct" class="text-2xl font-mono font-extrabold text-emerald-600 tracking-tight">0.00%</div>
+                    <div id="resPowerStatus" class="text-[10px] text-emerald-700 font-medium">กรอกระยะไม้สูงสุด</div>
+                </div>
+
+                <!-- 2. Actual Power Yards on Gauge -->
+                <div class="bg-slate-50 rounded-xl p-2.5 border border-slate-200 text-center">
+                    <div id="resLandingLabel" class="text-[11px] font-semibold text-slate-600 mb-0.5">แรงตีจริงบนเกจ (หลา)</div>
+                    <div id="resEffectiveDist" class="text-2xl font-mono font-extrabold text-slate-900 tracking-tight">0.00y</div>
+                    <div id="resLandingSub" class="text-[10px] text-cyan-700 font-mono font-bold leading-tight">จุดตกสุดท้ายเลยธง +2.00y</div>
+                </div>
+
+                <!-- 3. Line Aim Offset in Green Squares -->
+                <div class="bg-amber-50/90 rounded-xl p-2.5 border border-amber-200 text-center">
+                    <div id="resLineLabel" class="text-[11px] font-semibold text-amber-800 mb-0.5">นับไลน์ (ช่องกรีน 1.18x)</div>
+                    <div id="resLineOffset" class="text-2xl font-mono font-extrabold text-amber-600 tracking-tight">0.00</div>
+                    <div id="resLineDir" class="text-[10px] text-amber-800 font-semibold">ตรงหลุม (0.00 ช่องบนกรีน)</div>
+                </div>
+
+                <!-- 4. Spin & Multi-Bounce Info -->
+                <div class="bg-violet-50/90 rounded-xl p-2.5 border border-violet-200 text-center">
+                    <div id="resSpinLabel" class="text-[11px] font-semibold text-violet-800 mb-0.5">การกระดอน & สปิน</div>
+                    <div id="resSpinValue" class="text-2xl font-mono font-extrabold text-violet-700 tracking-tight">สปิน 10</div>
+                    <div id="resSpinSub" class="text-[10px] text-violet-700 font-medium leading-tight">กระดอน 2 ครั้ง → ถอยลงหลุม</div>
+                </div>
+            </div>
+
+            <!-- Line Aim & Elevation Telemetry Strip -->
+            <div class="bg-slate-50 rounded-xl px-3 py-2 border border-slate-200 flex flex-wrap items-center justify-between gap-2 text-xs">
+                <div class="flex items-center gap-1.5 text-slate-700">
+                    <span class="text-cyan-700 font-bold">แยกไลน์:</span>
+                    <span>จากลม <strong id="lineFromWind" class="font-mono text-slate-900">0.00</strong> ช่อง</span>
+                    <span class="text-slate-300">|</span>
+                    <span>จากพื้นเอียง <strong id="lineFromSlope" class="font-mono text-slate-900">0.00</strong> ช่อง</span>
+                </div>
+                <span id="elevationModeBadge" class="text-[10px] px-2 py-0.5 rounded bg-white text-slate-700 border border-slate-200 font-mono font-semibold">
+                    พื้นระดับ (0.0m) • มุมตก 34.0°
+                </span>
+            </div>
+
+            <!-- Visual Pangya Power Gauge Bar -->
+            <div class="mt-3 pt-2 border-t border-slate-100">
+                <div class="relative flex justify-between text-[10px] font-mono text-slate-500 mb-1">
+                    <span>0%</span>
+                    <span class="text-slate-600">50%</span>
+                    <span class="text-amber-600 font-bold">80%</span>
+                    <span class="text-emerald-600 font-bold">90%</span>
+                    <span class="text-cyan-700 font-extrabold">100%</span>
+                </div>
+                <div class="relative h-5 w-full bg-slate-100 rounded-lg overflow-hidden border border-slate-300 p-0.5">
+                    <div class="absolute inset-0 pointer-events-none z-10">
+                        <span style="left: 50%" class="absolute top-0 bottom-0 w-px bg-slate-400/70"></span>
+                        <span style="left: 80%" class="absolute top-0 bottom-0 w-0.5 bg-amber-500/70"></span>
+                        <span style="left: 90%" class="absolute top-0 bottom-0 w-0.5 bg-emerald-500/70"></span>
+                    </div>
+                    <div id="powerBarFill" class="h-full rounded-md bg-gradient-to-r from-cyan-500 via-emerald-500 to-amber-500 transition-all duration-150" style="width: 0%;"></div>
+                    <div id="powerBarMarker" class="absolute top-0 bottom-0 w-1 bg-slate-900 shadow-[0_0_6px_rgba(0,0,0,0.5)] z-20 transition-all duration-150" style="left: 0%;"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 2. INTERACTIVE 360° TOUCH/DRAG WIND WHEEL -->
+        <section class="rounded-2xl bg-pangya-card border border-cyan-500/30 p-4 space-y-3">
+            <div class="flex items-center justify-between gap-2">
+                <div>
+                    <h2 class="text-sm font-semibold text-slate-100 flex items-center gap-1.5">
+                        <span class="text-cyan-400">🧭</span> วงล้อทิศทางลม 360° (ใช้นิ้วจิ้มลากหมุนได้)
+                    </h2>
+                    <p class="text-[11px] text-slate-400">แกน X แนวนอน = <span class="text-cyan-300 font-semibold">0°</span> | แกน Y แนวตั้ง = <span class="text-cyan-300 font-semibold">90°</span> (นับ 0°-90° ทั้ง 4 มุม)</p>
+                </div>
+                <div class="bg-slate-900 px-3 py-1.5 rounded-xl border border-slate-700 focus-within:border-cyan-400 w-28 shrink-0">
+                    <label for="inputWindSpeed" class="text-[10px] text-slate-400 block">แรงลม (m/s)</label>
+                    <div class="flex items-center">
+                        <input id="inputWindSpeed" type="number" inputmode="decimal" step="0.1" min="0" max="30" value="1"
+                            class="w-full bg-transparent text-lg font-mono font-bold text-cyan-400 focus:outline-none">
+                        <span class="text-xs text-slate-500 ml-1">m</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="flex flex-col items-center justify-center py-1">
+                <div class="relative w-64 h-64 sm:w-72 sm:h-72 flex items-center justify-center">
+                    <canvas id="windCanvas" width="288" height="288" class="w-full h-full rounded-full shadow-inner"></canvas>
+                </div>
+
+                <div class="w-full mt-2 flex flex-wrap items-center justify-between gap-2 bg-slate-900/70 px-3 py-2 rounded-xl border border-slate-800">
+                    <div class="text-[11px] text-slate-300 flex items-center gap-1.5">
+                        <span class="text-cyan-400">🎛️</span>
+                        <span>ล็อกทุก 45° (0°–360° • ไม่ดูดกลับ)</span>
+                    </div>
+                    <div class="flex items-center gap-1.5">
+                        <button type="button" id="snapDetentToggleBtn" aria-pressed="true"
+                            class="px-2.5 py-1 rounded-lg bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 text-[11px] font-semibold transition active:scale-95">
+                            📌 ล็อก 45°: เปิด
+                        </button>
+                        <button type="button" id="hapticSoundToggleBtn" aria-pressed="true"
+                            class="px-2.5 py-1 rounded-lg bg-cyan-500/20 text-cyan-300 border border-cyan-500/40 text-[11px] font-semibold transition active:scale-95">
+                            🔊 สั่น + คลิก: เปิด
+                        </button>
+                    </div>
+                </div>
+
+                <div class="w-full mt-3 flex items-center justify-between gap-2 bg-slate-900/90 p-2.5 rounded-xl border border-slate-800">
+                    <button type="button" id="angleMinusBtn" class="w-12 h-11 rounded-lg bg-slate-800 hover:bg-slate-700 active:scale-95 text-white font-bold text-base border border-slate-700 flex items-center justify-center">
+                        -1°
+                    </button>
+
+                    <div class="text-center flex-1">
+                        <div class="flex items-center justify-center gap-2">
+                            <span id="quadrantAngleDisplay" class="text-2xl font-mono font-extrabold text-cyan-400">90°</span>
+                            <span id="windDirectionBadge" class="px-2 py-0.5 rounded-md text-xs font-semibold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">
+                                ลมส่งตรง (90°)
+                            </span>
+                        </div>
+                        <div class="text-[11px] text-slate-400 mt-0.5">
+                            แกน X (ขวาง): <span id="factorCosDisplay" class="font-mono text-slate-200">0.00</span> | แกน Y (ส่ง/ต้าน): <span id="factorSinDisplay" class="font-mono text-slate-200">1.00</span>
+                        </div>
+                    </div>
+
+                    <button type="button" id="anglePlusBtn" class="w-12 h-11 rounded-lg bg-slate-800 hover:bg-slate-700 active:scale-95 text-white font-bold text-base border border-slate-700 flex items-center justify-center">
+                        +1°
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- 3. CLUB & SHOT SELECTOR -->
+        <section class="rounded-2xl bg-pangya-card border border-slate-800 p-4 space-y-3.5">
+            <div class="flex items-center justify-between gap-3 bg-slate-900/90 p-3 rounded-xl border border-slate-700/80 focus-within:border-cyan-400 transition">
+                <div class="min-w-0">
+                    <label for="input1WMax" class="text-xs font-semibold text-slate-200 block">ระยะไม้สูงสุด 1W (หลา)</label>
+                    <span class="text-[10px] text-slate-400 block truncate">ค่าเริ่มต้น 0 (กรอกเพื่อคำนวณระยะ 2W และ 3W)</span>
+                </div>
+                <div class="flex items-center gap-1.5 bg-slate-950 px-3 py-1.5 rounded-lg border border-slate-700 shrink-0">
+                    <input id="input1WMax" type="number" inputmode="decimal" step="0.1" value="0" min="0" max="450" placeholder="0"
+                        class="w-20 text-right font-mono text-lg font-extrabold text-cyan-400 bg-transparent focus:outline-none">
+                    <span class="text-xs font-bold text-slate-500">y</span>
+                </div>
+            </div>
+
+            <div>
+                <div class="text-xs font-medium text-slate-400 mb-1.5">เลือกไม้ที่ใช้ตีจริง (1W / 2W / 3W)</div>
+                <div class="grid grid-cols-3 gap-2">
+                    <button type="button" data-club="1W" class="club-btn active py-2.5 px-2 rounded-xl border-2 border-cyan-400 bg-cyan-500/20 text-center transition active:scale-95">
+                        <div class="text-sm font-mono font-extrabold text-white">1W</div>
+                        <div id="labelDist1W" class="text-xs font-mono text-cyan-300 font-semibold">0.0 y</div>
+                    </button>
+
+                    <button type="button" data-club="2W" class="club-btn py-2.5 px-2 rounded-xl border border-slate-700 bg-slate-900/70 text-center transition active:scale-95 hover:border-slate-500">
+                        <div class="text-sm font-mono font-extrabold text-slate-200">2W</div>
+                        <div id="labelDist2W" class="text-xs font-mono text-slate-400">0.0 y</div>
+                    </button>
+
+                    <button type="button" data-club="3W" class="club-btn py-2.5 px-2 rounded-xl border border-slate-700 bg-slate-900/70 text-center transition active:scale-95 hover:border-slate-500">
+                        <div class="text-sm font-mono font-extrabold text-slate-200">3W</div>
+                        <div id="labelDist3W" class="text-xs font-mono text-slate-400">0.0 y</div>
+                    </button>
+                </div>
+            </div>
+
+            <div>
+                <div class="text-xs font-medium text-slate-400 mb-1.5">ท่าตี / ช็อตพิเศษ</div>
+                <div class="grid grid-cols-4 gap-1.5">
+                    <button type="button" data-shot="normal" class="shot-btn active py-2 px-1 rounded-xl text-xs font-semibold border border-cyan-400 bg-cyan-500/20 text-cyan-300 transition active:scale-95">
+                        ตีปกติ
+                    </button>
+                    <button type="button" data-shot="tomahawk" class="shot-btn py-2 px-1 rounded-xl text-xs font-semibold border border-slate-700 bg-slate-900/70 text-slate-400 hover:text-slate-200 transition active:scale-95">
+                        โทมาฮอว์ค
+                    </button>
+                    <button type="button" data-shot="cobra" class="shot-btn py-2 px-1 rounded-xl text-xs font-semibold border border-slate-700 bg-slate-900/70 text-slate-400 hover:text-slate-200 transition active:scale-95">
+                        คอบร้า
+                    </button>
+                    <button type="button" data-shot="spike" class="shot-btn py-2 px-1 rounded-xl text-xs font-semibold border border-slate-700 bg-slate-900/70 text-slate-400 hover:text-slate-200 transition active:scale-95">
+                        สไปค์
+                    </button>
+                </div>
+            </div>
+
+            <!-- Landing Mode: Spin 10 Rollback vs Dunk -->
+            <div id="landingModeContainer" class="grid grid-cols-2 gap-2 pt-0.5 transition-all">
+                <button type="button" data-landing="backspin" class="landing-btn active py-2.5 px-3 rounded-xl border border-violet-400 bg-violet-500/20 text-violet-200 text-xs font-semibold flex items-center justify-center gap-1.5 transition active:scale-95">
+                    <span>🔄</span> ตีสปิน 10 (กระดอนถอยลงหลุม)
+                </button>
+                <button type="button" data-landing="dunk" class="landing-btn py-2.5 px-3 rounded-xl border border-slate-700 bg-slate-900/70 text-slate-400 text-xs font-semibold flex items-center justify-center gap-1.5 transition active:scale-95 hover:text-slate-200">
+                    <span>🎯</span> ตีดั๊ง (Dunk สปิน 10)
+                </button>
+            </div>
+        </section>
+
+        <!-- 4. DISTANCE, ELEVATION, BALL SLOPE & FIELD CALIBRATION -->
+        <section class="rounded-2xl bg-pangya-card border border-slate-800 p-4 space-y-3.5">
+            <h2 class="text-sm font-semibold text-slate-200 flex items-center gap-1.5">
+                <span class="text-emerald-400">📏</span> ระยะทาง ความสูงหลุม และพื้นเอียงของลูก
+            </h2>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <div class="bg-slate-900/85 p-3 rounded-xl border border-slate-700/80 focus-within:border-cyan-400 transition">
+                    <div class="flex justify-between items-center mb-1">
+                        <label for="inputDistance" class="text-xs font-medium text-slate-300">ระยะทางจริง (หลา)</label>
+                        <span class="text-[10px] text-cyan-400 font-mono">ทศนิยมได้</span>
+                    </div>
+                    <div class="flex items-center gap-1.5">
+                        <input id="inputDistance" type="number" inputmode="decimal" step="0.01" min="0" value="260.00" placeholder="เช่น 260.00"
+                            class="w-full bg-transparent text-xl font-mono font-bold text-white focus:outline-none">
+                        <span class="text-xs font-semibold text-slate-500">y</span>
+                    </div>
+                </div>
+
+                <div class="bg-slate-900/85 p-3 rounded-xl border border-slate-700/80 focus-within:border-cyan-400 transition">
+                    <div class="flex justify-between items-center mb-1">
+                        <label for="inputHeight" class="text-xs font-medium text-slate-300">ความสูงหลุม (เมตร)</label>
+                        <button type="button" id="toggleHeightSign" class="px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-[10px] font-mono text-cyan-300 border border-slate-700 active:scale-95">
+                            +/- สลับ
+                        </button>
+                    </div>
+                    <div class="flex items-center gap-1.5">
+                        <input id="inputHeight" type="number" inputmode="decimal" step="0.01" value="0.00" placeholder="+สูง / -ต่ำ"
+                            class="w-full bg-transparent text-xl font-mono font-bold text-white focus:outline-none">
+                        <span class="text-xs font-semibold text-slate-500">m</span>
+                    </div>
+                </div>
+
+                <div class="bg-slate-900/85 p-3 rounded-xl border border-slate-700/80 focus-within:border-cyan-400 transition">
+                    <div class="flex justify-between items-center mb-1">
+                        <label for="inputSlope" class="text-xs font-medium text-slate-300">พื้นเอียงของลูก (°)</label>
+                        <div class="flex items-center gap-1">
+                            <button type="button" id="toggleSlopeSign" class="px-1.5 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-[10px] font-mono text-cyan-300 border border-slate-700 active:scale-95">
+                                -/+
+                            </button>
+                            <button type="button" id="clearSlopeBtn" class="px-1.5 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-[10px] font-mono text-slate-400 border border-slate-700 active:scale-95">
+                                0°
+                            </button>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-1.5">
+                        <input id="inputSlope" type="number" inputmode="decimal" step="0.1" value="" placeholder="0 (ว่าง=ไม่เอียง)"
+                            class="w-full bg-transparent text-xl font-mono font-bold text-white placeholder:text-slate-600 placeholder:text-sm focus:outline-none">
+                        <span class="text-xs font-semibold text-slate-500">°</span>
+                    </div>
+                    <div id="slopeDirectionHint" class="text-[10px] text-slate-500 mt-0.5">ลูกตั้งตรง (0°)</div>
+                </div>
+            </div>
+
+            <!-- Field Calibration Row: Hidden/Disabled from UI display (Base 1.18x baked into formula) -->
+            <div id="fieldCalibrationSection" class="hidden pt-2.5 border-t border-slate-800/80">
+                <div class="flex items-center justify-between mb-2">
+                    <span class="text-xs font-semibold text-slate-300 flex items-center gap-1.5">
+                        <span class="text-amber-400">🎯</span> ปรับจูนหน้างาน (จุดตกเลยธง & สเกลช่องกรีนฐาน 1.18x)
+                    </span>
+                    <button type="button" id="resetCalibBtn" class="text-[10px] px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-cyan-300 border border-slate-700 active:scale-95">
+                        ค่ามาตรฐาน (+2.00y / 1.00x = 1.18x)
+                    </button>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div class="bg-slate-900/85 p-3 rounded-xl border border-slate-700/80 focus-within:border-cyan-400 transition">
+                        <div class="flex justify-between items-center mb-1">
+                            <label for="inputLandingMargin" class="text-xs font-medium text-slate-300">จุดตกเลยธง (หลา)</label>
+                            <span class="text-[10px] text-slate-400 font-mono">มาตรฐาน +2.00y</span>
+                        </div>
+                        <div class="flex items-center gap-1.5">
+                            <input id="inputLandingMargin" type="number" inputmode="decimal" step="0.1" min="0.5" max="5.0" value="2.00"
+                                class="w-full bg-transparent text-lg font-mono font-bold text-cyan-300 focus:outline-none">
+                            <span class="text-xs font-semibold text-slate-500">y</span>
+                        </div>
+                        <p id="landingMarginHint" class="text-[10px] text-slate-400 mt-1">ยิ่งเผื่อจุดตกไกลธง ไลน์จะบานออกตามมุมเล็งจริง</p>
+                    </div>
+
+                    <div class="bg-slate-900/85 p-3 rounded-xl border border-slate-700/80 focus-within:border-amber-400 transition">
+                        <div class="flex justify-between items-center mb-1">
+                            <label for="inputGridScale" class="text-xs font-medium text-slate-300">ตัวปรับจูนหน้างาน (ฐาน 1.18x)</label>
+                            <span id="effectiveGridScaleBadge" class="text-[10px] text-amber-300 font-mono font-semibold">สุทธิ 1.18x</span>
+                        </div>
+                        <div class="flex items-center gap-1.5">
+                            <input id="inputGridScale" type="number" inputmode="decimal" step="0.02" min="0.70" max="1.50" value="1.00"
+                                class="w-full bg-transparent text-lg font-mono font-bold text-amber-300 focus:outline-none">
+                            <span class="text-xs font-semibold text-slate-500">x</span>
+                        </div>
+                        <p class="text-[10px] text-slate-400 mt-1">ใช้ตัวคูณพื้นฐาน <span class="text-amber-300 font-semibold">1.18x</span> ตลอดเวลา × ค่าปรับจูน (1.00x = 1.18x)</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 5. SURFACE CONDITION & WEATHER MODIFIERS -->
+        <section class="rounded-2xl bg-pangya-card border border-slate-800 p-4 space-y-4">
+            <div>
+                <div class="flex items-center justify-between mb-2">
+                    <span class="text-sm font-semibold text-slate-200">
+                        🌱 สภาพพื้นผิว (Surface Lie)
+                    </span>
+                    <div class="flex items-center gap-1.5 bg-slate-900 px-2.5 py-1 rounded-lg border border-slate-700 focus-within:border-emerald-400">
+                        <label for="inputCustomSurface" class="text-[10px] text-slate-400 cursor-pointer">กำหนด % เอง:</label>
+                        <input id="inputCustomSurface" type="number" inputmode="numeric" min="50" max="100" step="1" value="100"
+                            class="w-11 text-right font-mono text-xs font-bold text-emerald-400 bg-transparent focus:outline-none">
+                        <span class="text-xs text-slate-500">%</span>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-3 gap-2">
+                    <button type="button" data-surface="fairway" data-pct="100" class="surface-btn active p-3 rounded-xl border-2 border-emerald-400 bg-emerald-500/15 text-left transition active:scale-95">
+                        <div class="text-xs font-bold text-emerald-300">แฟร์เวย์</div>
+                        <div class="text-base font-mono font-extrabold text-white mt-0.5">100%</div>
+                        <div class="text-[10px] text-emerald-200/70">Fairway ปกติ</div>
+                    </button>
+
+                    <button type="button" data-surface="rough" data-pct="95" class="surface-btn p-3 rounded-xl border border-slate-700 bg-slate-900/70 text-left transition active:scale-95 hover:border-slate-500">
+                        <div class="text-xs font-bold text-lime-300">พื้นรัฟ</div>
+                        <div class="text-base font-mono font-extrabold text-white mt-0.5">95%</div>
+                        <div class="text-[10px] text-slate-400">Rough ลดแรง 5%</div>
+                    </button>
+
+                    <button type="button" data-surface="sand" data-pct="75" class="surface-btn p-3 rounded-xl border border-slate-700 bg-slate-900/70 text-left transition active:scale-95 hover:border-slate-500">
+                        <div class="text-xs font-bold text-amber-300">บ่อทราย</div>
+                        <div class="text-base font-mono font-extrabold text-white mt-0.5">75%</div>
+                        <div class="text-[10px] text-slate-400">Bunker ลดแรง 25%</div>
+                    </button>
+                </div>
+            </div>
+
+            <div class="pt-2 border-t border-slate-800">
+                <span class="text-sm font-semibold text-slate-200 block mb-2">
+                    🌦️ สภาพอากาศ (Weather)
+                </span>
+                <div class="grid grid-cols-2 gap-2.5">
+                    <button type="button" data-weather="clear" class="weather-btn active py-2.5 px-3 rounded-xl border-2 border-cyan-400 bg-cyan-500/15 flex items-center justify-center gap-2 transition active:scale-95">
+                        <span class="text-lg">☀️</span>
+                        <div class="text-left">
+                            <div class="text-xs font-bold text-white">ปกติ / แดดออก</div>
+                            <div class="text-[10px] text-cyan-300">ระยะและแรงลมมาตรฐาน</div>
+                        </div>
+                    </button>
+
+                    <button type="button" data-weather="rain" class="weather-btn py-2.5 px-3 rounded-xl border border-slate-700 bg-slate-900/70 flex items-center justify-center gap-2 transition active:scale-95 hover:border-slate-500">
+                        <span class="text-lg">🌧️</span>
+                        <div class="text-left">
+                            <div class="text-xs font-bold text-slate-200">ฝนตก (Rain)</div>
+                            <div class="text-[10px] text-blue-300">ต้านอากาศเพิ่ม & ลดแรงตก</div>
+                        </div>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- 6. PHYSICS SUMMARY NOTE -->
+        <section class="rounded-2xl bg-pangya-card/80 border border-slate-800/90 p-3.5 text-[11px] text-slate-400 space-y-1.5">
+            <div class="font-semibold text-slate-200 flex items-center gap-1.5">
+                <span class="text-cyan-400">📐</span> สรุปหลักฟิสิกส์และการคำนวณ (v3.3 Spin 10 Engine)
+            </div>
+            <p class="leading-relaxed">
+                คำนวณโดยใช้ <span class="text-amber-300 font-semibold">ตัวคูณช่องกรีนพื้นฐาน 1.18x</span> และฐาน <span class="text-violet-300 font-semibold">สปิน 10</span>:
+                <span class="text-cyan-300 font-semibold">คอบร้า</span> (วิถีต่ำ-เร็ว ลอยสั้นสุด) &lt;
+                <span class="text-amber-300 font-semibold">โทมาฮอว์ค</span> (แรงตีตกตรงธง 0.00y แต่คำนวณไลน์อ้างอิงจุดตกหลังธงอย่างน้อย +2.00y เสมอ พร้อมคุมไลน์หลุมต่ำลึก) &lt;
+                <span class="text-emerald-300 font-semibold">ตีดั๊ง (Dunk สปิน 10)</span> (ชดเชยระยะลอยถึงกลางหลุม +1.25y ไม่ขาดหน้าหลุม) &lt;
+                <span class="text-violet-300 font-semibold">ตีปกติ สปิน 10</span> (ตกเลยธงและกระดอนถอยหลังลงหลุม) &lt;
+                <span class="text-rose-300 font-semibold">สไปค์ (Spike)</span> (บังคับจุดตกหลังธงอย่างน้อย +2.00y ทั้งแรงตีและไลน์ ไม่เข้าใกล้หลุมมากกว่านี้)
+            </p>
+        </section>
+
+    </main>
+
+    <script>
+        /**
+         * PANGYA PRO SHOT CALCULATOR ENGINE (v3.3)
+         * 1. Base green square multiplier fixed at 1.18x (BASE_GREEN_GRID_MULT = 1.18) multiplied by field scale (default 1.00x).
+         * 2. Spin 10 baseline for normal and Dunk shots, with +1.25y Dunk carry compensation (line formula untouched).
+         * 3. Tomahawk power calculated as a single-impact drop directly at the pin (0.00y), while Tomahawk line reference
+         *    enforces at least +2.00y past the pin (Math.max(2.00, targetLandingMargin)) and dampens deep-downhill drift.
+         * 4. Spike enforces at least +2.00y past the pin (Math.max(2.00, targetLandingMargin)) for both carry/landing and line.
+         */
+
+        const METERS_TO_YARDS = 1.0936133;
+        const DEG_TO_RAD = Math.PI / 180;
+        const GREEN_SQUARE_YARDS = 0.2165; // 1 Green Grid Square = 0.2165 yards
+        const BASE_GREEN_GRID_MULT = 1.18; // Base green square multiplier applied at all times
+        const DUNK_CARRY_COMPENSATION_YARDS = 1.25; // Compensates Dunk air-apex drag shortfall without altering line
+        const MIN_SPECIAL_LINE_PAST_PIN_YARDS = 2.00; // Minimum >= 2.00y past pin for Tomahawk & Spike lines (and Spike landing)
+        const REF_CLUB_BASE = 291.0;
+
+        const state = {
+            base1W: 0.0,
+            selectedClub: '1W',
+            shotType: 'normal', // 'normal', 'tomahawk', 'cobra', 'spike'
+            landingMode: 'backspin', // 'backspin' or 'dunk'
+            distance: 260.00,
+            height: 0.00,
+            slopeDeg: 0.0,
+            windSpeed: 1.0,
+            mathAngleRad: Math.PI / 2,
+            surfacePct: 100,
+            weather: 'clear',
+            landingMarginYards: 2.00,
+            gridScaleMult: 1.00
+        };
+
+        const els = {
+            clubStatusBadge: document.getElementById('clubStatusBadge'),
+            overRangeAlert: document.getElementById('overRangeAlert'),
+            overRangeAlertText: document.getElementById('overRangeAlertText'),
+            quickSwitch1WBtn: document.getElementById('quickSwitch1WBtn'),
+
+            resPowerPct: document.getElementById('resPowerPct'),
+            resPowerStatus: document.getElementById('resPowerStatus'),
+            resLandingLabel: document.getElementById('resLandingLabel'),
+            resEffectiveDist: document.getElementById('resEffectiveDist'),
+            resLandingSub: document.getElementById('resLandingSub'),
+            resLineLabel: document.getElementById('resLineLabel'),
+            resLineOffset: document.getElementById('resLineOffset'),
+            resLineDir: document.getElementById('resLineDir'),
+            resSpinLabel: document.getElementById('resSpinLabel'),
+            resSpinValue: document.getElementById('resSpinValue'),
+            resSpinSub: document.getElementById('resSpinSub'),
+            lineFromWind: document.getElementById('lineFromWind'),
+            lineFromSlope: document.getElementById('lineFromSlope'),
+            elevationModeBadge: document.getElementById('elevationModeBadge'),
+            powerBarFill: document.getElementById('powerBarFill'),
+            powerBarMarker: document.getElementById('powerBarMarker'),
+
+            // Wind Wheel
+            windCanvas: document.getElementById('windCanvas'),
+            inputWindSpeed: document.getElementById('inputWindSpeed'),
+            angleMinusBtn: document.getElementById('angleMinusBtn'),
+            anglePlusBtn: document.getElementById('anglePlusBtn'),
+            quadrantAngleDisplay: document.getElementById('quadrantAngleDisplay'),
+            windDirectionBadge: document.getElementById('windDirectionBadge'),
+            factorCosDisplay: document.getElementById('factorCosDisplay'),
+            factorSinDisplay: document.getElementById('factorSinDisplay'),
+
+            // Club & Shot Controls
+            input1WMax: document.getElementById('input1WMax'),
+            labelDist1W: document.getElementById('labelDist1W'),
+            labelDist2W: document.getElementById('labelDist2W'),
+            labelDist3W: document.getElementById('labelDist3W'),
+            landingModeContainer: document.getElementById('landingModeContainer'),
+
+            // Distance, Elevation & Slope
+            inputDistance: document.getElementById('inputDistance'),
+            inputHeight: document.getElementById('inputHeight'),
+            toggleHeightSign: document.getElementById('toggleHeightSign'),
+            inputSlope: document.getElementById('inputSlope'),
+            toggleSlopeSign: document.getElementById('toggleSlopeSign'),
+            clearSlopeBtn: document.getElementById('clearSlopeBtn'),
+            slopeDirectionHint: document.getElementById('slopeDirectionHint'),
+
+            // Field Calibration (Hidden/Disabled in UI; defaults preserved for calculation)
+            inputLandingMargin: document.getElementById('inputLandingMargin'),
+            landingMarginHint: document.getElementById('landingMarginHint'),
+            inputGridScale: document.getElementById('inputGridScale'),
+            effectiveGridScaleBadge: document.getElementById('effectiveGridScaleBadge'),
+            resetCalibBtn: document.getElementById('resetCalibBtn'),
+
+            // Surface & Weather
+            inputCustomSurface: document.getElementById('inputCustomSurface'),
+            resetBtn: document.getElementById('resetBtn')
+        };
+
+        function clampNum(val, min, max, fallback) {
+            if (typeof val !== 'number' || Number.isNaN(val) || !Number.isFinite(val)) {
+                return fallback;
+            }
+            return Math.min(max, Math.max(min, val));
+        }
+
+        function solvePowerRatio(effectiveCarryYards, effectiveRefBase, exponent) {
+            if (effectiveRefBase <= 0 || effectiveCarryYards <= 0) return 0;
+            const ratio = effectiveCarryYards / effectiveRefBase;
+            if (ratio <= 1.0) {
+                return Math.pow(ratio, 1 / exponent);
+            }
+            return 1.0 + (ratio - 1.0) / exponent;
+        }
+
+        function syncLandingContainerVisibility() {
+            if (!els.landingModeContainer) return;
+            const isDunkShot = (state.shotType === 'normal' && state.landingMode === 'dunk');
+            const isTomahawkShot = (state.shotType === 'tomahawk');
+            const isSpikeShot = (state.shotType === 'spike');
+
+            if (state.shotType === 'normal') {
+                els.landingModeContainer.classList.remove('hidden');
+            } else {
+                els.landingModeContainer.classList.add('hidden');
+            }
+
+            if (els.inputLandingMargin && els.landingMarginHint) {
+                if (isDunkShot) {
+                    els.inputLandingMargin.disabled = true;
+                    els.inputLandingMargin.classList.add('opacity-40', 'cursor-not-allowed');
+                    els.landingMarginHint.textContent = 'โหมดดั๊งล็อกจุดตกกลางหลุม (0.00y ไม่กระดอน)';
+                    els.landingMarginHint.className = 'text-[10px] text-emerald-400 mt-1 font-medium';
+                } else if (isTomahawkShot) {
+                    els.inputLandingMargin.disabled = false;
+                    els.inputLandingMargin.classList.remove('opacity-40', 'cursor-not-allowed');
+                    els.landingMarginHint.textContent = 'แรงตีตกตรงธง 0.00y • ไลน์บังคับตกหลังธงขั้นต่ำ ≥ +2.00y';
+                    els.landingMarginHint.className = 'text-[10px] text-amber-400 mt-1 font-medium';
+                } else if (isSpikeShot) {
+                    els.inputLandingMargin.disabled = false;
+                    els.inputLandingMargin.classList.remove('opacity-40', 'cursor-not-allowed');
+                    els.landingMarginHint.textContent = 'สไปค์บังคับจุดตกหลังธงขั้นต่ำ ≥ +2.00y ทั้งแรงตีและไลน์';
+                    els.landingMarginHint.className = 'text-[10px] text-rose-400 mt-1 font-medium';
+                } else {
+                    els.inputLandingMargin.disabled = false;
+                    els.inputLandingMargin.classList.remove('opacity-40', 'cursor-not-allowed');
+                    els.landingMarginHint.textContent = 'ยิ่งเผื่อจุดตกไกลธง ไลน์จะบานออกตามมุมเล็งจริง';
+                    els.landingMarginHint.className = 'text-[10px] text-slate-400 mt-1';
+                }
+            }
+        }
+
+        /**
+         * Compute 0-90 deg quadrant angle and wind vector components with exact axis handling
+         */
+        function getWindQuadrantInfo(rad) {
+            const rawCos = Math.cos(rad);
+            const rawSin = Math.sin(rad);
+
+            const cosVal = Math.abs(rawCos) < 1e-6 ? 0 : rawCos;
+            const sinVal = Math.abs(rawSin) < 1e-6 ? 0 : rawSin;
+
+            const angleRadFromX = Math.asin(Math.min(1, Math.abs(sinVal)));
+            const angleDegFromX = Math.round(angleRadFromX * (180 / Math.PI));
+
+            const isRight = cosVal > 0;
+            const isLeft = cosVal < 0;
+            const isTail = sinVal > 0;
+            const isHead = sinVal < 0;
+
+            let label = '';
+            let badgeClass = '';
+
+            if (angleDegFromX === 0 || (!isTail && !isHead)) {
+                label = isRight ? 'ลมขวางขวา (0°)' : (isLeft ? 'ลมขวางซ้าย (0°)' : 'ลมนิ่ง / ขวาง (0°)');
+                badgeClass = 'bg-amber-500/20 text-amber-300 border-amber-500/30';
+            } else if (angleDegFromX === 90 || (!isRight && !isLeft)) {
+                label = isTail ? 'ลมส่งตรง (90°)' : 'ลมต้านตรง (90°)';
+                badgeClass = isTail
+                    ? 'bg-emerald-500/20 text-emerald-300 border-emerald-500/30'
+                    : 'bg-rose-500/20 text-rose-300 border-rose-500/30';
+            } else if (isRight && isTail) {
+                label = 'ลมส่ง • พัดขวา (Q1)';
+                badgeClass = 'bg-emerald-500/20 text-emerald-300 border-emerald-500/30';
+            } else if (isLeft && isTail) {
+                label = 'ลมส่ง • พัดซ้าย (Q2)';
+                badgeClass = 'bg-emerald-500/20 text-emerald-300 border-emerald-500/30';
+            } else if (isLeft && isHead) {
+                label = 'ลมต้าน • พัดซ้าย (Q3)';
+                badgeClass = 'bg-rose-500/20 text-rose-300 border-rose-500/30';
+            } else {
+                label = 'ลมต้าน • พัดขวา (Q4)';
+                badgeClass = 'bg-rose-500/20 text-rose-300 border-rose-500/30';
+            }
+
+            return {
+                angleDegFromX,
+                cosVal,
+                sinVal,
+                isRight,
+                isLeft,
+                isTail,
+                isHead,
+                label,
+                badgeClass
+            };
+        }
+
+        function drawWindWheel() {
+            try {
+                const canvas = els.windCanvas;
+                if (!canvas) return;
+                const dpr = window.devicePixelRatio || 1;
+                const rect = canvas.getBoundingClientRect();
+                const size = rect.width > 0 ? rect.width : 272;
+
+                canvas.width = size * dpr;
+                canvas.height = size * dpr;
+
+                const ctx = canvas.getContext('2d');
+                ctx.scale(dpr, dpr);
+
+                const cx = size / 2;
+                const cy = size / 2;
+                const radius = (size / 2) - 26;
+
+                ctx.clearRect(0, 0, size, size);
+
+                const bgGrad = ctx.createRadialGradient(cx, cy, 8, cx, cy, radius);
+                bgGrad.addColorStop(0, '#0B1222');
+                bgGrad.addColorStop(1, '#1E293B');
+                ctx.beginPath();
+                ctx.arc(cx, cy, radius, 0, Math.PI * 2);
+                ctx.fillStyle = bgGrad;
+                ctx.fill();
+                ctx.lineWidth = 2;
+                ctx.strokeStyle = '#334155';
+                ctx.stroke();
+
+                [0.35, 0.7].forEach(ratio => {
+                    ctx.beginPath();
+                    ctx.arc(cx, cy, radius * ratio, 0, Math.PI * 2);
+                    ctx.lineWidth = 1;
+                    ctx.strokeStyle = 'rgba(148, 163, 184, 0.16)';
+                    ctx.stroke();
+                });
+
+                for (let deg = 0; deg < 360; deg += 15) {
+                    const rad = (deg * Math.PI) / 180;
+                    const isAxis = deg % 90 === 0;
+                    const innerR = isAxis ? radius - 10 : radius - 5;
+                    ctx.beginPath();
+                    ctx.moveTo(cx + Math.cos(rad) * innerR, cy - Math.sin(rad) * innerR);
+                    ctx.lineTo(cx + Math.cos(rad) * radius, cy - Math.sin(rad) * radius);
+                    ctx.lineWidth = isAxis ? 2 : 1;
+                    ctx.strokeStyle = isAxis ? '#00E5FF' : 'rgba(148, 163, 184, 0.35)';
+                    ctx.stroke();
+                }
+
+                ctx.beginPath();
+                ctx.moveTo(cx - radius, cy);
+                ctx.lineTo(cx + radius, cy);
+                ctx.moveTo(cx, cy - radius);
+                ctx.lineTo(cx, cy + radius);
+                ctx.lineWidth = 1.5;
+                ctx.strokeStyle = 'rgba(0, 229, 255, 0.38)';
+                ctx.stroke();
+
+                ctx.font = 'bold 11px Inter, sans-serif';
+                ctx.fillStyle = '#38BDF8';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillText('90° (ส่ง)', cx, cy - radius - 13);
+                ctx.fillText('90° (ต้าน)', cx, cy + radius + 13);
+                ctx.fillText('0°', cx - radius - 13, cy);
+                ctx.fillText('0°', cx + radius + 13, cy);
+
+                const info = getWindQuadrantInfo(state.mathAngleRad);
+                const activeRad = state.mathAngleRad;
+                const endX = cx + Math.cos(activeRad) * radius;
+                const endY = cy - Math.sin(activeRad) * radius;
+
+                if (info.isTail || info.isHead) {
+                    const xAxisRad = info.cosVal >= 0 ? 0 : Math.PI;
+                    const anticlockwise = (info.cosVal >= 0 && info.isTail) || (info.cosVal < 0 && info.isHead);
+                    ctx.beginPath();
+                    ctx.moveTo(cx, cy);
+                    ctx.arc(cx, cy, radius * 0.45, -xAxisRad, -activeRad, anticlockwise);
+                    ctx.closePath();
+                    ctx.fillStyle = info.isTail ? 'rgba(16, 185, 129, 0.22)' : 'rgba(244, 63, 94, 0.22)';
+                    ctx.fill();
+                }
+
+                const canvasAngle = -activeRad;
+                const arrowTipR = radius - 4;
+                const arrowTailR = -radius * 0.48;
+                const headLength = 34;
+                const headHalfWidth = 23;
+                const shaftHalfWidthFront = 11;
+                const shaftHalfWidthBack = 8.5;
+                const neckX = arrowTipR - headLength;
+
+                ctx.save();
+                ctx.translate(cx, cy);
+                ctx.rotate(canvasAngle);
+
+                ctx.shadowColor = 'rgba(0, 174, 255, 0.72)';
+                ctx.shadowBlur = 14;
+                ctx.shadowOffsetX = 0;
+                ctx.shadowOffsetY = 2;
+
+                ctx.beginPath();
+                ctx.moveTo(arrowTipR, 0);
+                ctx.lineTo(neckX, -headHalfWidth);
+                ctx.lineTo(neckX + 4, -shaftHalfWidthFront);
+                ctx.lineTo(arrowTailR, -shaftHalfWidthBack);
+                ctx.lineTo(arrowTailR + 6, 0);
+                ctx.lineTo(arrowTailR, shaftHalfWidthBack);
+                ctx.lineTo(neckX + 4, shaftHalfWidthFront);
+                ctx.lineTo(neckX, headHalfWidth);
+                ctx.closePath();
+
+                const arrowGrad = ctx.createLinearGradient(0, -headHalfWidth, 0, headHalfWidth);
+                arrowGrad.addColorStop(0.0, '#7DD3FC');
+                arrowGrad.addColorStop(0.32, '#00A8FF');
+                arrowGrad.addColorStop(0.72, '#0284C7');
+                arrowGrad.addColorStop(1.0, '#0369A1');
+                ctx.fillStyle = arrowGrad;
+                ctx.fill();
+
+                ctx.shadowBlur = 0;
+                ctx.shadowOffsetY = 0;
+                ctx.lineWidth = 3;
+                ctx.lineJoin = 'round';
+                ctx.strokeStyle = '#FFFFFF';
+                ctx.stroke();
+
+                ctx.beginPath();
+                ctx.moveTo(arrowTipR - 9, -1.5);
+                ctx.lineTo(neckX - 1, -headHalfWidth + 6.5);
+                ctx.lineTo(neckX + 2, -shaftHalfWidthFront + 3.5);
+                ctx.lineTo(arrowTailR + 6, -shaftHalfWidthBack + 3);
+                ctx.lineTo(arrowTailR + 9, -1.5);
+                ctx.closePath();
+                const glossGrad = ctx.createLinearGradient(arrowTailR, 0, arrowTipR, 0);
+                glossGrad.addColorStop(0, 'rgba(255, 255, 255, 0.18)');
+                glossGrad.addColorStop(0.6, 'rgba(255, 255, 255, 0.42)');
+                glossGrad.addColorStop(1, 'rgba(255, 255, 255, 0.55)');
+                ctx.fillStyle = glossGrad;
+                ctx.fill();
+
+                ctx.restore();
+
+                ctx.beginPath();
+                ctx.arc(endX, endY, 10, 0, Math.PI * 2);
+                ctx.fillStyle = 'rgba(0, 168, 255, 0.28)';
+                ctx.fill();
+                ctx.lineWidth = 2;
+                ctx.strokeStyle = 'rgba(255, 255, 255, 0.9)';
+                ctx.stroke();
+
+                ctx.beginPath();
+                ctx.arc(cx, cy, 4, 0, Math.PI * 2);
+                ctx.fillStyle = '#FFFFFF';
+                ctx.fill();
+                ctx.lineWidth = 1.5;
+                ctx.strokeStyle = '#0284C7';
+                ctx.stroke();
+            } catch (err) {
+                console.error('Wind wheel draw error:', err);
+            }
+        }
+
+        function setupWindWheelInteractions() {
+            let isDragging = false;
+
+            const updateAngleFromEvent = (clientX, clientY) => {
+                const rect = els.windCanvas.getBoundingClientRect();
+                const cx = rect.left + rect.width / 2;
+                const cy = rect.top + rect.height / 2;
+                const dx = clientX - cx;
+                const dy = cy - clientY;
+
+                const rawRad = Math.atan2(dy, dx);
+                state.mathAngleRad = applyDetentLock(rawRad, { bypassSnap: false });
+
+                checkAndFireDetentFeedback(state.mathAngleRad);
+                drawWindWheel();
+                calculateShot();
+            };
+
+            els.windCanvas.addEventListener('mousedown', (e) => {
+                isDragging = true;
+                updateAngleFromEvent(e.clientX, e.clientY);
+            });
+            window.addEventListener('mousemove', (e) => {
+                if (!isDragging) return;
+                updateAngleFromEvent(e.clientX, e.clientY);
+            });
+            window.addEventListener('mouseup', () => { isDragging = false; });
+
+            els.windCanvas.addEventListener('touchstart', (e) => {
+                e.preventDefault();
+                isDragging = true;
+                if (e.touches && e.touches[0]) {
+                    updateAngleFromEvent(e.touches[0].clientX, e.touches[0].clientY);
+                }
+            }, { passive: false });
+
+            els.windCanvas.addEventListener('touchmove', (e) => {
+                if (!isDragging) return;
+                e.preventDefault();
+                if (e.touches && e.touches[0]) {
+                    updateAngleFromEvent(e.touches[0].clientX, e.touches[0].clientY);
+                }
+            }, { passive: false });
+
+            els.windCanvas.addEventListener('touchend', () => { isDragging = false; });
+
+            els.angleMinusBtn.addEventListener('click', () => {
+                const deg = Math.round(state.mathAngleRad * (180 / Math.PI)) - 1;
+                const nextRad = (deg * Math.PI) / 180;
+                const normNext = ((deg % 360) + 360) % 360;
+                activeLockedDetentDeg = DETENT_ANGLES.includes(normNext) ? normNext : null;
+                state.mathAngleRad = nextRad;
+                checkAndFireDetentFeedback(state.mathAngleRad);
+                drawWindWheel();
+                calculateShot();
+            });
+
+            els.anglePlusBtn.addEventListener('click', () => {
+                const deg = Math.round(state.mathAngleRad * (180 / Math.PI)) + 1;
+                const nextRad = (deg * Math.PI) / 180;
+                const normNext = ((deg % 360) + 360) % 360;
+                activeLockedDetentDeg = DETENT_ANGLES.includes(normNext) ? normNext : null;
+                state.mathAngleRad = nextRad;
+                checkAndFireDetentFeedback(state.mathAngleRad);
+                drawWindWheel();
+                calculateShot();
+            });
+        }
+
+        /**
+         * Authentic Pangya Wood Club Profiles (1W, 2W, 3W) - Spin 10 Baseline
+         * - Spin 10 carry ratios, descent angles, aero float, and ~2.15y (1W) rollback.
+         * - Tomahawk single-impact carry ratio calibrated for direct pin drop (0.00y).
+         */
+        function getClubSpecs() {
+            const raw1W = parseFloat(els.input1WMax.value);
+            const w1 = (els.input1WMax.value.trim() === '' || Number.isNaN(raw1W))
+                ? 0.0
+                : clampNum(raw1W, 0, 450, 0.0);
+            state.base1W = w1;
+
+            const w2 = w1 > 0 ? Math.max(0, +(w1 - 20).toFixed(1)) : 0.0;
+            const w3 = w1 > 0 ? Math.max(0, +(w1 - 40).toFixed(1)) : 0.0;
+
+            els.labelDist1W.textContent = `${w1.toFixed(1)} y`;
+            els.labelDist2W.textContent = `${w2.toFixed(1)} y`;
+            els.labelDist3W.textContent = `${w3.toFixed(1)} y`;
+
+            const physicsRef = w1 > 0 ? w1 : REF_CLUB_BASE;
+            const scaleW1 = physicsRef / REF_CLUB_BASE;
+            const scaleW2 = (w1 > 0 ? (w2 / REF_CLUB_BASE) : 0.931);
+            const scaleW3 = (w1 > 0 ? (w3 / REF_CLUB_BASE) : 0.862);
+
+            const specs = {
+                '1W': {
+                    baseDist: w1,
+                    physicsBase: physicsRef,
+                    launchDeg: 11.5,
+                    baseDescentDeg: 34.0,
+                    clubScale: scaleW1,
+                    loftFloatMult: 1.00,
+                    floatHangMult: 1.00,
+                    slopeFloatMult: 1.00,
+                    dunkCarryRatio: 0.8935,
+                    normalCarryRatio: 0.9380,
+                    tomahawkCarryRatio: 0.9010,
+                    spikeCarryRatio: 0.9960,
+                    cobraCarryRatio: 0.9720,
+                    baseSpin10Pull: 2.15,
+                    baseSpin7Pull: 2.15
+                },
+                '2W': {
+                    baseDist: w2,
+                    physicsBase: w1 > 0 ? Math.max(1, w2) : (REF_CLUB_BASE - 20),
+                    launchDeg: 14.2,
+                    baseDescentDeg: 38.0,
+                    clubScale: scaleW2,
+                    loftFloatMult: 1.18,
+                    floatHangMult: 1.12,
+                    slopeFloatMult: 1.16,
+                    dunkCarryRatio: 0.8950,
+                    normalCarryRatio: 0.9400,
+                    tomahawkCarryRatio: 0.9025,
+                    spikeCarryRatio: 0.9970,
+                    cobraCarryRatio: 0.9740,
+                    baseSpin10Pull: 2.05,
+                    baseSpin7Pull: 2.10
+                },
+                '3W': {
+                    baseDist: w3,
+                    physicsBase: w1 > 0 ? Math.max(1, w3) : (REF_CLUB_BASE - 40),
+                    launchDeg: 17.0,
+                    baseDescentDeg: 42.0,
+                    clubScale: scaleW3,
+                    loftFloatMult: 1.38,
+                    floatHangMult: 1.24,
+                    slopeFloatMult: 1.34,
+                    dunkCarryRatio: 0.8970,
+                    normalCarryRatio: 0.9420,
+                    tomahawkCarryRatio: 0.9045,
+                    spikeCarryRatio: 0.9980,
+                    cobraCarryRatio: 0.9760,
+                    baseSpin10Pull: 1.95,
+                    baseSpin7Pull: 2.05
+                }
+            };
+
+            return specs[state.selectedClub];
+        }
+
+        function calculateShot() {
+            try {
+                const club = getClubSpecs();
+                const windInfo = getWindQuadrantInfo(state.mathAngleRad);
+                const isDunkShot = (state.shotType === 'normal' && state.landingMode === 'dunk');
+                const isTomahawkShot = (state.shotType === 'tomahawk');
+                const isSpikeShot = (state.shotType === 'spike');
+                const isDirectPinDrop = isDunkShot || isTomahawkShot;
+
+                syncLandingContainerVisibility();
+
+                els.quadrantAngleDisplay.textContent = `${windInfo.angleDegFromX}°`;
+                els.windDirectionBadge.textContent = windInfo.label;
+                els.windDirectionBadge.className = `px-2 py-0.5 rounded-md text-xs font-semibold border ${windInfo.badgeClass}`;
+                els.factorCosDisplay.textContent = Math.abs(windInfo.cosVal).toFixed(2);
+                els.factorSinDisplay.textContent = Math.abs(windInfo.sinVal).toFixed(2);
+
+                const baseDist = clampNum(state.distance, 0, 1000, 0);
+                const hMeters = clampNum(state.height, -200, 200, 0);
+                const hYards = hMeters * METERS_TO_YARDS;
+                const absHMeters = Math.abs(hMeters);
+                const windSpd = clampNum(state.windSpeed, 0, 30, 0);
+                const slope = clampNum(state.slopeDeg, -45, 45, 0);
+                const surfacePctClamped = clampNum(state.surfacePct, 50, 100, 100);
+                const surfaceRatio = surfacePctClamped / 100;
+
+                const userLandingMargin = clampNum(state.landingMarginYards, 0.5, 5.0, 2.00);
+                // Enforce >= 2.00y past the pin for Spike landing margin
+                const targetLandingMargin = isDirectPinDrop
+                    ? 0.00
+                    : (isSpikeShot ? Math.max(MIN_SPECIAL_LINE_PAST_PIN_YARDS, userLandingMargin) : userLandingMargin);
+
+                // Base green square multiplier = 1.18x baked directly into formula (calibration UI disabled)
+                const fieldCalibScale = 1.00;
+                const effectiveGridMult = BASE_GREEN_GRID_MULT * fieldCalibScale;
+                if (els.effectiveGridScaleBadge) {
+                    els.effectiveGridScaleBadge.textContent = `สุทธิ ${effectiveGridMult.toFixed(2)}x`;
+                }
+                if (els.resLineLabel) {
+                    els.resLineLabel.textContent = `นับไลน์ (ช่องกรีน ${effectiveGridMult.toFixed(2)}x)`;
+                }
+
+                const windY = windSpd * windInfo.sinVal;
+                const windX = windSpd * windInfo.cosVal;
+
+                const safeClubBase = Math.max(1, club.physicsBase);
+                const distRatio = Math.min(1.15, Math.max(0.45, baseDist / safeClubBase));
+                let effectiveDescentDeg = club.baseDescentDeg - (1.0 - distRatio) * 3.0;
+                let shotHangMult = 1.0;
+                let tomahawkUphillFlattenRatio = 0.0;
+                let spikeElevationAngleShift = 0.0;
+
+                if (isTomahawkShot) {
+                    const levelTomahawkDescent = 59.5 - (1.0 - distRatio) * 2.2;
+                    if (hMeters > 0) {
+                        tomahawkUphillFlattenRatio = Math.min(1.0, Math.pow(hMeters / 24.0, 0.85));
+                        const flattenDropDeg = Math.min(25.0, (hMeters * 0.68) + (Math.pow(Math.max(0, hMeters - 8), 1.22) * 0.25));
+                        effectiveDescentDeg = Math.max(31.0, levelTomahawkDescent - flattenDropDeg);
+                        shotHangMult = Math.max(0.84, 0.94 - tomahawkUphillFlattenRatio * 0.10);
+                    } else if (hMeters < 0) {
+                        // Tomahawk drops steeply in a near-vertical terminal dive on deep downhill holes
+                        effectiveDescentDeg = Math.min(73.5, levelTomahawkDescent + Math.min(14.0, absHMeters * 0.44));
+                        shotHangMult = 0.92 + Math.min(0.06, Math.sqrt(absHMeters) * 0.012);
+                    } else {
+                        effectiveDescentDeg = levelTomahawkDescent;
+                        shotHangMult = 0.94;
+                    }
+                } else if (isSpikeShot) {
+                    const levelSpikeDescent = 52.0 - (1.0 - distRatio) * 1.6;
+                    if (hMeters > 0) {
+                        spikeElevationAngleShift = -Math.min(20.0, (hMeters * 0.54) + (Math.pow(Math.max(0, hMeters - 10), 1.22) * 0.24));
+                        effectiveDescentDeg = Math.max(30.0, levelSpikeDescent + spikeElevationAngleShift);
+                        shotHangMult = Math.max(0.92, 1.04 - Math.min(0.12, hMeters * 0.004));
+                    } else if (hMeters < 0) {
+                        spikeElevationAngleShift = Math.min(14.0, absHMeters * 0.42);
+                        effectiveDescentDeg = Math.min(72.0, levelSpikeDescent + spikeElevationAngleShift);
+                        shotHangMult = 1.04 + Math.min(0.20, absHMeters * 0.006);
+                    } else {
+                        effectiveDescentDeg = levelSpikeDescent;
+                        shotHangMult = 1.04;
+                    }
+                } else if (state.shotType === 'cobra') {
+                    effectiveDescentDeg = 16.5;
+                    shotHangMult = 0.56;
+                    if (hMeters < 0) effectiveDescentDeg += Math.min(8.0, absHMeters * 0.28);
+                    else if (hMeters > 0) effectiveDescentDeg -= Math.min(4.0, absHMeters * 0.20);
+                } else {
+                    if (isDunkShot) {
+                        effectiveDescentDeg = (club.baseDescentDeg + 4.0) - (1.0 - distRatio) * 2.6;
+                        shotHangMult = 0.90;
+                    } else {
+                        shotHangMult = 1.00;
+                    }
+
+                    if (hMeters < 0) {
+                        effectiveDescentDeg += Math.min(15.0, absHMeters * 0.45);
+                    } else if (hMeters > 0) {
+                        const uphillDropLimit = isDunkShot ? 13.0 : 15.5;
+                        const uphillDropCoeff = isDunkShot ? 0.34 : 0.40;
+                        effectiveDescentDeg -= Math.min(uphillDropLimit, (absHMeters * uphillDropCoeff) + (Math.pow(Math.max(0, absHMeters - 10), 1.15) * 0.12));
+                    }
+                }
+
+                const windAngleSensitivity = isTomahawkShot ? 0.36 : (isSpikeShot ? 0.34 : 0.32);
+                effectiveDescentDeg -= windY * windAngleSensitivity;
+                effectiveDescentDeg = Math.min(75.0, Math.max(12.0, effectiveDescentDeg));
+
+                const cotDescent = 1.0 / Math.tan(effectiveDescentDeg * DEG_TO_RAD);
+                let heightEffectYards = 0;
+
+                if (hMeters > 0) {
+                    let uphillClimbMult = isDunkShot
+                        ? (0.94 + Math.min(0.24, absHMeters * 0.008))
+                        : (0.90 + Math.min(0.32, absHMeters * 0.010));
+                    if (isTomahawkShot) {
+                        uphillClimbMult = 1.04 + (tomahawkUphillFlattenRatio * 0.24) + Math.min(0.20, absHMeters * 0.007);
+                    } else if (isSpikeShot) {
+                        uphillClimbMult = 1.02 + Math.min(0.34, absHMeters * 0.011);
+                    }
+                    heightEffectYards = hYards * cotDescent * uphillClimbMult;
+                } else if (hMeters < 0) {
+                    let downhillDropMult = isDunkShot
+                        ? (1.01 - Math.min(0.12, absHMeters * 0.0035))
+                        : (1.04 - Math.min(0.14, absHMeters * 0.004));
+                    if (isTomahawkShot) {
+                        downhillDropMult = 1.00 - Math.min(0.12, absHMeters * 0.0035);
+                    } else if (isSpikeShot) {
+                        downhillDropMult = 0.98 - Math.min(0.12, absHMeters * 0.0035);
+                    }
+                    heightEffectYards = hYards * cotDescent * downhillDropMult;
+                }
+
+                const elevationHangMult = hMeters >= 0
+                    ? Math.max(0.76, 1.0 - (absHMeters * 0.0065))
+                    : (isTomahawkShot
+                        ? (1.0 + Math.min(0.22, Math.sqrt(absHMeters) * 0.038))
+                        : (1.0 + (absHMeters * 0.0115) + (Math.pow(Math.max(0, absHMeters - 15), 1.2) * 0.003)));
+                const hangTimeMultiplier = elevationHangMult * shotHangMult * (0.88 + 0.12 * distRatio);
+
+                const isRain = state.weather === 'rain';
+                const weatherWindMult = isRain ? 1.08 : 1.00;
+                const rainAirPenaltyYards = isRain ? (1.80 + baseDist * 0.012) : 0;
+                const rainGreenFrictionMult = isRain ? 0.88 : 1.00;
+
+                let airWindProfileMult = 1.0;
+                if (isTomahawkShot) {
+                    airWindProfileMult = windY < 0 ? 1.06 : 1.02;
+                } else if (isSpikeShot) {
+                    airWindProfileMult = windY < 0 ? 1.08 : 1.04;
+                }
+                const airWindSensitivity = 0.88 * (club.physicsBase / REF_CLUB_BASE) * hangTimeMultiplier * weatherWindMult * airWindProfileMult;
+                const airWindDistEffect = -(windY * airWindSensitivity);
+
+                let groundWindBounceSensitivity = 0.16 * (club.physicsBase / REF_CLUB_BASE) * weatherWindMult;
+                if (isDirectPinDrop) {
+                    groundWindBounceSensitivity = 0.0;
+                } else if (isSpikeShot) {
+                    groundWindBounceSensitivity *= (windY > 0 ? 1.05 : 0.95);
+                } else if (state.shotType === 'cobra') {
+                    groundWindBounceSensitivity *= 1.15;
+                }
+                const groundWindDistEffect = -(windY * groundWindBounceSensitivity);
+                const totalWindDistEffect = airWindDistEffect + groundWindDistEffect;
+
+                let finalGroundTouchPastPin = 0;
+                let spinRollbackYards = 0;
+                let postSpinOffsetFromPin = 0;
+                let activeSpinValue = 10;
+                let statusModeText = '';
+                let bounceSummaryText = '';
+                let effectiveRefBase = Math.max(1, club.physicsBase * surfaceRatio);
+                let powerExponent = 1.00;
+                let specialCarryAddition = 0;
+
+                let elevationSpinMult = 1.0;
+                if (hMeters > 0) {
+                    elevationSpinMult = Math.max(0.72, 1.0 - Math.min(0.28, hMeters * 0.009));
+                } else if (hMeters < 0) {
+                    elevationSpinMult = 1.0 + Math.min(0.22, absHMeters * 0.008);
+                }
+                const biteWindFactor = Math.max(0.70, 1.0 - windY * 0.015);
+
+                if (state.shotType === 'normal') {
+                    if (isDunkShot) {
+                        // Dunk (Spin 10): direct drop into cup (0.00y), with +1.25y carry compensation
+                        finalGroundTouchPastPin = 0.00;
+                        spinRollbackYards = 0.00;
+                        postSpinOffsetFromPin = 0.00;
+                        activeSpinValue = 10;
+                        statusModeText = 'ดั๊ง (Dunk สปิน 10)';
+                        bounceSummaryText = 'ลงกลางหลุมจังหวะแรก (0.00y • ชดเชยแรง +1.25y)';
+                        effectiveRefBase = Math.max(1, (club.physicsBase * club.dunkCarryRatio) * surfaceRatio);
+                        powerExponent = 1.32;
+                        specialCarryAddition = DUNK_CARRY_COMPENSATION_YARDS;
+                    } else {
+                        const uphillTurfSkimCarryBoost = hMeters > 6
+                            ? (Math.pow(hMeters - 6, 1.32) * 0.145)
+                            : 0;
+
+                        spinRollbackYards = Math.max(1.45, club.baseSpin10Pull * elevationSpinMult * biteWindFactor * rainGreenFrictionMult);
+                        finalGroundTouchPastPin = Math.max(
+                            targetLandingMargin,
+                            +(targetLandingMargin + Math.max(0, (spinRollbackYards - targetLandingMargin) * 0.35)).toFixed(2)
+                        );
+                        postSpinOffsetFromPin = +(finalGroundTouchPastPin - spinRollbackYards).toFixed(2);
+
+                        activeSpinValue = 10;
+                        statusModeText = 'สปิน 10';
+                        bounceSummaryText = `โดนพื้นสุดท้าย +${finalGroundTouchPastPin.toFixed(2)}y → ถอย -${spinRollbackYards.toFixed(2)}y`;
+                        effectiveRefBase = Math.max(1, (club.physicsBase * club.normalCarryRatio) * surfaceRatio);
+                        powerExponent = 1.24;
+                        specialCarryAddition = finalGroundTouchPastPin + uphillTurfSkimCarryBoost;
+                    }
+                } else if (isTomahawkShot) {
+                    // Tomahawk power: single-impact drop directly at the pin (0.00y, no rollback)
+                    // Tomahawk line reference: enforced >= +2.00y past the pin (never closer to the cup)
+                    finalGroundTouchPastPin = 0.00;
+                    spinRollbackYards = 0.00;
+                    postSpinOffsetFromPin = 0.00;
+
+                    activeSpinValue = 10;
+                    statusModeText = 'โทมาฮอว์ค (ตกธง 0.00y • ไลน์ ≥+2.00y)';
+                    bounceSummaryText = 'แรงตกตรงธง (0.00y) • คำนวณไลน์เผื่อหลังธง ≥+2.00y';
+                    effectiveRefBase = Math.max(1, (club.physicsBase * club.tomahawkCarryRatio) * surfaceRatio);
+                    powerExponent = 1.29;
+                    specialCarryAddition = 0;
+                } else if (isSpikeShot) {
+                    // Spike: enforced >= +2.00y past the pin for both landing/carry and line calculation
+                    const uphillSpikeCarryBoost = hMeters > 0
+                        ? ((Math.pow(hMeters, 1.14) * 0.20) + (Math.pow(Math.max(0, hMeters - 10), 1.42) * 0.24))
+                        : 0;
+                    const downhillSpikeCarryAdj = hMeters < 0 ? (-Math.min(2.2, absHMeters * 0.065)) : 0;
+
+                    const spikeBiteWind = Math.max(0.70, 1.0 - windY * 0.016);
+                    spinRollbackYards = Math.max(1.60, (club.baseSpin7Pull * 1.05) * elevationSpinMult * spikeBiteWind * rainGreenFrictionMult);
+
+                    const spikeMinMargin = Math.max(MIN_SPECIAL_LINE_PAST_PIN_YARDS, targetLandingMargin);
+                    const computedFinalTouch = spikeMinMargin
+                        + Math.max(0, (spinRollbackYards - spikeMinMargin) * 0.32)
+                        + Math.max(0, uphillSpikeCarryBoost * 0.25);
+                    finalGroundTouchPastPin = Math.max(MIN_SPECIAL_LINE_PAST_PIN_YARDS, +computedFinalTouch.toFixed(2));
+                    postSpinOffsetFromPin = +(finalGroundTouchPastPin - spinRollbackYards).toFixed(2);
+
+                    activeSpinValue = 7;
+                    statusModeText = 'สไปค์ (ตกหลังธง ≥+2.00y)';
+                    bounceSummaryText = `โดนพื้นสุดท้าย +${finalGroundTouchPastPin.toFixed(2)}y (≥+2.00y) → ถอย -${spinRollbackYards.toFixed(2)}y`;
+                    effectiveRefBase = Math.max(1, (club.physicsBase * club.spikeCarryRatio) * surfaceRatio);
+                    powerExponent = 1.20;
+                    specialCarryAddition = finalGroundTouchPastPin + (uphillSpikeCarryBoost * 0.75) + downhillSpikeCarryAdj;
+                } else {
+                    spinRollbackYards = Math.max(1.80, (club.baseSpin7Pull * 1.12) * elevationSpinMult * biteWindFactor * rainGreenFrictionMult);
+                    finalGroundTouchPastPin = Math.max(targetLandingMargin, spinRollbackYards);
+                    postSpinOffsetFromPin = +(finalGroundTouchPastPin - spinRollbackYards).toFixed(2);
+
+                    activeSpinValue = 7;
+                    statusModeText = 'คอบร้า (สปิน 7)';
+                    bounceSummaryText = `โดนพื้นสุดท้าย +${finalGroundTouchPastPin.toFixed(2)}y → ถอย -${spinRollbackYards.toFixed(2)}y`;
+                    effectiveRefBase = Math.max(1, (club.physicsBase * club.cobraCarryRatio) * surfaceRatio);
+                    powerExponent = 1.10;
+                    specialCarryAddition = finalGroundTouchPastPin;
+                }
+
+                const hasClubMax = club.baseDist > 0;
+                const carryOffsetFromPin = specialCarryAddition;
+
+                const effectiveCarryTargetYards = Math.max(
+                    0,
+                    baseDist + carryOffsetFromPin + heightEffectYards + totalWindDistEffect + rainAirPenaltyYards
+                );
+
+                const powerRatioP = hasClubMax
+                    ? solvePowerRatio(effectiveCarryTargetYards, effectiveRefBase, powerExponent)
+                    : 0;
+                const rawPowerPct = hasClubMax ? (powerRatioP * 100) : 0;
+                const gaugeYards = hasClubMax ? (club.baseDist * powerRatioP) : 0;
+
+                const refDistYards = 260.0;
+                const refDistRatio = refDistYards / REF_CLUB_BASE;
+
+                // Line landing reference past pin:
+                // - Dunk: 0.00y (center of cup)
+                // - Tomahawk & Spike: strictly at least +2.00y past the pin (never closer to the cup)
+                // - Normal / Cobra: finalGroundTouchPastPin
+                const lineLandingPastPin = isDunkShot
+                    ? 0.00
+                    : ((isTomahawkShot || isSpikeShot)
+                        ? Math.max(MIN_SPECIAL_LINE_PAST_PIN_YARDS, userLandingMargin, finalGroundTouchPastPin)
+                        : finalGroundTouchPastPin);
+
+                const trueAirborneCarryYards = Math.max(
+                    40.0,
+                    baseDist + lineLandingPastPin + (heightEffectYards * 0.72) + (airWindDistEffect * 0.55)
+                );
+                const trueCarryScale = trueAirborneCarryYards / refDistYards;
+                const unClampedDistRatio = Math.max(0.35, trueAirborneCarryYards / safeClubBase);
+
+                // Perspective ray factor based on lineLandingPastPin
+                const perspectiveRayFactor = (baseDist + lineLandingPastPin) / Math.max(1, baseDist + 2.00);
+
+                const clubReachRatio = Math.max(0.40, baseDist / safeClubBase);
+                const effortFloatBoost = 1.0 + (Math.max(0, clubReachRatio - 0.75) * 0.22 * (club.loftFloatMult - 1.0) / 0.18);
+                const effectiveLoftFloat = club.loftFloatMult * effortFloatBoost;
+                const effectiveSlopeFloat = club.slopeFloatMult * (1.0 + (effortFloatBoost - 1.0) * 0.75);
+
+                const over260Yards = Math.max(0, trueAirborneCarryYards - refDistYards);
+                const longRangeAeroGain = 1.0
+                    + (Math.pow(over260Yards / 30.0, 1.28) * 0.145)
+                    + (Math.max(0, trueCarryScale - 1.0) * 0.22);
+
+                const elevTimeFactor = hMeters >= 0
+                    ? Math.max(0.70, 1.0 - (0.0082 * hMeters))
+                    : (1.0 + (0.0145 * absHMeters) + (Math.pow(Math.max(0, absHMeters - 12), 1.15) * 0.0022));
+
+                let deltaYWindYards = 0;
+                let deltaYSlopeYards = 0;
+
+                if (state.shotType === 'normal') {
+                    // Spin 10 baseline lateral wind and Magnus slope curve (Dunk line equations preserved intact)
+                    const baseAeroCoeff = isDunkShot ? 0.76 : 0.90;
+                    const baseBallSpeedMs = (isDunkShot ? 70.5 : 67.5) / Math.pow(club.floatHangMult, 0.35);
+                    const hangTimeExponent = isDunkShot ? 0.83 : 0.91;
+
+                    const vBallY = baseBallSpeedMs * Math.pow(unClampedDistRatio, 0.40) * Math.pow(club.clubScale, 0.65);
+                    const vAirRel = Math.sqrt(Math.pow(vBallY - windY, 2) + Math.pow(windX, 2));
+                    const vAirFactor = vAirRel / Math.max(1, vBallY);
+
+                    const refVBallY = (isDunkShot ? 70.5 : 67.5) * Math.pow(refDistRatio, 0.40);
+                    const refVAirFactor = Math.sqrt(Math.pow(refVBallY, 2) + 1.0) / refVBallY;
+                    const normalizedVAirCoupling = Math.pow(Math.max(0.25, vAirFactor / refVAirFactor), 1.42);
+
+                    const highWindExponent = isDunkShot ? 1.15 : 1.19;
+                    const highWindCoeff = isDunkShot ? 0.018 : 0.022;
+                    const highWindDragNonlinear = windSpd > 2.0
+                        ? (1.0 + Math.pow(windSpd - 2.0, highWindExponent) * highWindCoeff)
+                        : 1.0;
+
+                    const tAirNorm = Math.pow(trueCarryScale, hangTimeExponent) * Math.sqrt(elevTimeFactor) * Math.sqrt(club.floatHangMult);
+                    const longRangeWindFactor = isDunkShot
+                        ? (1.0 + (longRangeAeroGain - 1.0) * 0.84)
+                        : longRangeAeroGain;
+
+                    const groundBounceWindFactor = isDunkShot
+                        ? 1.0
+                        : (1.0 + Math.max(0, spinRollbackYards - 2.0) * 0.024);
+
+                    const halfRhoCdBaseYards = 0.19485 * Math.pow(club.clubScale, 0.55) * effectiveLoftFloat * weatherWindMult;
+
+                    deltaYWindYards = -(
+                        halfRhoCdBaseYards
+                        * windX
+                        * normalizedVAirCoupling
+                        * highWindDragNonlinear
+                        * Math.pow(tAirNorm, 2)
+                        * longRangeWindFactor
+                        * groundBounceWindFactor
+                        * perspectiveRayFactor
+                        * (baseAeroCoeff / 0.90)
+                    );
+
+                    const alphaRad = slope * DEG_TO_RAD;
+                    const sinAlpha = Math.sin(alphaRad);
+
+                    const descentSlopeFactor = 0.88 + 0.12 * (effectiveDescentDeg / club.baseDescentDeg);
+                    const spinRpmFactor = (isDunkShot ? 0.84 : 1.06) * effectiveSlopeFloat;
+                    const longRangeSlopeFactor = isDunkShot
+                        ? (1.0 + (longRangeAeroGain - 1.0) * 0.80)
+                        : (1.0 + (longRangeAeroGain - 1.0) * 0.96);
+
+                    const tAirMagnus = Math.pow(unClampedDistRatio, 0.65) * Math.pow(elevTimeFactor, 0.25) * Math.pow(club.floatHangMult, 0.35);
+                    const launchTiltTerm = 0.34 * unClampedDistRatio * trueCarryScale;
+                    const magnusCurveTerm = 0.66 * Math.pow(tAirMagnus, 1.76);
+
+                    const gMagnusYards = 3.1011 * Math.pow(club.clubScale, 0.60);
+                    deltaYSlopeYards = -(
+                        gMagnusYards
+                        * sinAlpha
+                        * spinRpmFactor
+                        * descentSlopeFactor
+                        * longRangeSlopeFactor
+                        * perspectiveRayFactor
+                        * (launchTiltTerm + magnusCurveTerm)
+                    );
+                } else if (isSpikeShot) {
+                    const baseAeroCoeff = 0.94;
+                    const baseBallSpeedMs = 66.8 / Math.pow(club.floatHangMult, 0.35);
+                    const hangTimeExponent = 0.92;
+
+                    const vBallY = baseBallSpeedMs * Math.pow(unClampedDistRatio, 0.40) * Math.pow(club.clubScale, 0.65);
+                    const vAirRel = Math.sqrt(Math.pow(vBallY - windY, 2) + Math.pow(windX, 2));
+                    const vAirFactor = vAirRel / Math.max(1, vBallY);
+
+                    const refVBallY = 66.8 * Math.pow(refDistRatio, 0.40);
+                    const refVAirFactor = Math.sqrt(Math.pow(refVBallY, 2) + 1.0) / refVBallY;
+                    const normalizedVAirCoupling = Math.pow(Math.max(0.25, vAirFactor / refVAirFactor), 1.42);
+
+                    const highWindDragNonlinear = windSpd > 2.0
+                        ? (1.0 + Math.pow(windSpd - 2.0, 1.19) * 0.0225)
+                        : 1.0;
+
+                    const tAirNorm = Math.pow(trueCarryScale, hangTimeExponent) * Math.sqrt(elevTimeFactor) * Math.sqrt(club.floatHangMult);
+                    const groundBounceWindFactor = 1.0 + Math.max(0, spinRollbackYards - 2.0) * 0.024;
+                    const halfRhoCdBaseYards = 0.19485 * Math.pow(club.clubScale, 0.55) * effectiveLoftFloat * weatherWindMult;
+
+                    deltaYWindYards = -(
+                        halfRhoCdBaseYards
+                        * windX
+                        * normalizedVAirCoupling
+                        * highWindDragNonlinear
+                        * Math.pow(tAirNorm, 2)
+                        * longRangeAeroGain
+                        * groundBounceWindFactor
+                        * perspectiveRayFactor
+                        * (baseAeroCoeff / 0.90)
+                    );
+
+                    const alphaRad = slope * DEG_TO_RAD;
+                    const sinAlpha = Math.sin(alphaRad);
+
+                    const descentSlopeFactor = 0.90 + 0.12 * (effectiveDescentDeg / club.baseDescentDeg);
+                    const spinRpmFactor = 1.09 * effectiveSlopeFloat;
+                    const longRangeSlopeFactor = 1.0 + (longRangeAeroGain - 1.0) * 0.96;
+
+                    const tAirMagnus = Math.pow(unClampedDistRatio, 0.65) * Math.pow(elevTimeFactor, 0.25) * Math.pow(club.floatHangMult, 0.35);
+                    const launchTiltTerm = 0.34 * unClampedDistRatio * trueCarryScale;
+                    const magnusCurveTerm = 0.66 * Math.pow(tAirMagnus, 1.76);
+
+                    const gMagnusYards = 3.1011 * Math.pow(club.clubScale, 0.60);
+                    deltaYSlopeYards = -(
+                        gMagnusYards
+                        * sinAlpha
+                        * spinRpmFactor
+                        * descentSlopeFactor
+                        * longRangeSlopeFactor
+                        * perspectiveRayFactor
+                        * (launchTiltTerm + magnusCurveTerm)
+                    );
+                } else {
+                    // Tomahawk & Cobra Lateral Line Physics (Tomahawk line targets >= +2.00y past pin)
+                    const clampedDistRatio = Math.min(1.20, Math.max(0.35, trueAirborneCarryYards / safeClubBase));
+                    let baseBallSpeedMs = 70.0;
+                    let hangTimeExponent = 0.78;
+                    let shotAeroCoeff = 0.72;
+                    let highWindExponent = 1.15;
+                    let highWindCoeff = 0.018;
+                    let effectiveElevTimeFactor = elevTimeFactor;
+
+                    if (isTomahawkShot) {
+                        baseBallSpeedMs = 69.8;
+                        hangTimeExponent = 0.80;
+                        const uphillTomahawkAeroCut = hMeters > 0 ? (tomahawkUphillFlattenRatio * 0.22) : 0;
+
+                        // On deep downhill holes (hMeters < 0), Tomahawk drops steeply in a fast vertical dive
+                        // rather than gliding across the lower air column, so lateral drift tapers off cleanly.
+                        if (hMeters < 0) {
+                            const dampedDownhillGain = 0.24 * (1.0 - Math.exp(-absHMeters / 16.0));
+                            effectiveElevTimeFactor = 1.0 + dampedDownhillGain;
+                            const steepDiveAeroDamp = Math.max(0.76, 1.0 - (0.22 * (1.0 - Math.exp(-absHMeters / 18.0))));
+                            shotAeroCoeff = 0.72 * steepDiveAeroDamp;
+                        } else {
+                            shotAeroCoeff = 0.72 * Math.max(0.68, 1.0 - uphillTomahawkAeroCut);
+                        }
+                        highWindExponent = 1.15;
+                        highWindCoeff = 0.017;
+                    } else {
+                        baseBallSpeedMs = 76.5;
+                        hangTimeExponent = 0.62;
+                        shotAeroCoeff = 0.50;
+                        highWindExponent = 1.12;
+                        highWindCoeff = 0.014;
+                    }
+
+                    const vBallY = (baseBallSpeedMs / Math.pow(club.floatHangMult, 0.30)) * Math.pow(clampedDistRatio, 0.42) * Math.pow(club.clubScale, 0.65);
+                    const vAirRel = Math.sqrt(Math.pow(vBallY - windY, 2) + Math.pow(windX, 2));
+                    const vAirFactor = vAirRel / Math.max(1, vBallY);
+
+                    const distFlightRatio = Math.pow(clampedDistRatio / refDistRatio, hangTimeExponent);
+                    const tAirNorm = distFlightRatio * Math.sqrt(effectiveElevTimeFactor) * Math.sqrt(club.floatHangMult);
+
+                    const refVAirFactor = Math.sqrt(Math.pow(68.0 * Math.pow(refDistRatio, 0.42), 2) + 1.0) / (68.0 * Math.pow(refDistRatio, 0.42));
+                    const normalizedVAirCoupling = Math.pow(Math.max(0.25, vAirFactor / refVAirFactor), 1.35);
+                    const highWindDragNonlinear = windSpd > 2.0
+                        ? (1.0 + Math.pow(windSpd - 2.0, highWindExponent) * highWindCoeff)
+                        : 1.0;
+
+                    const halfRhoCdBaseYards = 0.19485 * Math.pow(club.clubScale, 0.55) * effectiveLoftFloat * weatherWindMult;
+
+                    deltaYWindYards = -(
+                        halfRhoCdBaseYards
+                        * windX
+                        * normalizedVAirCoupling
+                        * highWindDragNonlinear
+                        * Math.pow(tAirNorm, 2)
+                        * perspectiveRayFactor
+                        * (shotAeroCoeff / 0.90)
+                    );
+
+                    const alphaRad = slope * DEG_TO_RAD;
+                    const sinAlpha = Math.sin(alphaRad);
+
+                    let spinRpmFactor = 0.72;
+                    if (isTomahawkShot) {
+                        const uphillSlopeCut = hMeters > 0 ? (tomahawkUphillFlattenRatio * 0.22) : 0;
+                        const downhillSlopeDamp = hMeters < 0 ? (0.12 * (1.0 - Math.exp(-absHMeters / 18.0))) : 0;
+                        spinRpmFactor = Math.max(0.56, 0.73 - uphillSlopeCut - downhillSlopeDamp);
+                    } else {
+                        spinRpmFactor = 0.56;
+                    }
+                    spinRpmFactor *= effectiveSlopeFloat;
+
+                    const tAirMagnus = Math.pow(clampedDistRatio, 0.606) * Math.pow(effectiveElevTimeFactor, 0.22) * Math.pow(club.floatHangMult, 0.35);
+                    const launchTiltTerm = 0.35 * clampedDistRatio;
+                    const magnusCurveTerm = 0.65 * Math.pow(tAirMagnus, 1.65);
+
+                    const gMagnusYards = 3.1011 * Math.pow(club.clubScale, 0.60);
+                    deltaYSlopeYards = -(
+                        gMagnusYards
+                        * sinAlpha
+                        * spinRpmFactor
+                        * perspectiveRayFactor
+                        * (launchTiltTerm + magnusCurveTerm)
+                    );
+                }
+
+                // Always multiply by BASE_GREEN_GRID_MULT (1.18) * field calibration scale
+                const windPushGreenSquares = (deltaYWindYards / GREEN_SQUARE_YARDS) * effectiveGridMult;
+                const slopePushGreenSquares = (deltaYSlopeYards / GREEN_SQUARE_YARDS) * effectiveGridMult;
+                const totalAimGreenSquares = windPushGreenSquares + slopePushGreenSquares;
+
+                els.clubStatusBadge.textContent = `${state.selectedClub} (${club.baseDist.toFixed(1)}y) • ${statusModeText}`;
+
+                if (hasClubMax && rawPowerPct > 100.05) {
+                    els.overRangeAlert.classList.remove('hidden');
+                    const overYards = (gaugeYards - club.baseDist).toFixed(2);
+                    els.overRangeAlertText.textContent = `เกินระยะ 100% ของ ${state.selectedClub} (+${overYards}y) — ต้องตี ${rawPowerPct.toFixed(2)}%`;
+                    if (state.selectedClub !== '1W') {
+                        els.quickSwitch1WBtn.classList.remove('hidden');
+                    } else {
+                        els.quickSwitch1WBtn.classList.add('hidden');
+                    }
+                } else {
+                    els.overRangeAlert.classList.add('hidden');
+                }
+
+                els.resPowerPct.textContent = `${rawPowerPct.toFixed(2)}%`;
+                if (!hasClubMax) {
+                    els.resPowerPct.className = 'text-2xl font-mono font-extrabold text-slate-600 tracking-tight';
+                    els.resPowerStatus.textContent = 'ยังไม่ได้ระบุระยะไม้ (0.0y)';
+                    els.resPowerStatus.className = 'text-[10px] text-slate-500 font-medium';
+                } else if (rawPowerPct > 100.05) {
+                    els.resPowerPct.className = 'text-2xl font-mono font-extrabold text-rose-600 tracking-tight';
+                    els.resPowerStatus.textContent = 'เกิน 100% (ใช้ไม้ใหญ่ขึ้น)';
+                    els.resPowerStatus.className = 'text-[10px] text-rose-600 font-bold';
+                } else if (rawPowerPct < 75) {
+                    els.resPowerPct.className = 'text-2xl font-mono font-extrabold text-amber-600 tracking-tight';
+                    els.resPowerStatus.textContent = 'แรงเบา (ควรลดไม้)';
+                    els.resPowerStatus.className = 'text-[10px] text-amber-700 font-medium';
+                } else {
+                    els.resPowerPct.className = 'text-2xl font-mono font-extrabold text-emerald-600 tracking-tight';
+                    if (isDunkShot) {
+                        els.resPowerStatus.textContent = 'ดั๊งกลางหลุมเป๊ะ (สปิน 10)';
+                    } else if (isTomahawkShot) {
+                        els.resPowerStatus.textContent = `โทมาฮอว์คตกธง (ไลน์ +${lineLandingPastPin.toFixed(2)}y)`;
+                    } else if (isSpikeShot) {
+                        els.resPowerStatus.textContent = `สไปค์ตกหลังธง +${finalGroundTouchPastPin.toFixed(2)}y`;
+                    } else {
+                        els.resPowerStatus.textContent = `ระยะหวังผล (เลยธง +${finalGroundTouchPastPin.toFixed(2)}y)`;
+                    }
+                    els.resPowerStatus.className = 'text-[10px] text-emerald-700 font-medium';
+                }
+
+                els.resEffectiveDist.textContent = `${gaugeYards.toFixed(2)}y`;
+                if (!hasClubMax) {
+                    els.resLandingLabel.textContent = 'แรงตีจริงบนเกจ (หลา)';
+                    els.resLandingSub.textContent = 'ระยะไม้สูงสุดตั้งไว้ 0.0y';
+                    els.resLandingSub.className = 'text-[10px] text-slate-500 font-mono font-semibold leading-tight';
+                } else if (isDunkShot) {
+                    els.resLandingLabel.textContent = 'แรงตีดั๊งบนเกจ (หลา)';
+                    els.resLandingSub.textContent = 'ลงกลางหลุม (+1.25y ชดเชยแรงขาด)';
+                    els.resLandingSub.className = 'text-[10px] text-emerald-700 font-mono font-bold leading-tight';
+                } else if (isTomahawkShot) {
+                    els.resLandingLabel.textContent = 'แรงตีโทมาฮอว์ค (หลา)';
+                    els.resLandingSub.textContent = `ตกธง 0.00y • ไลน์อ้างอิง +${lineLandingPastPin.toFixed(2)}y`;
+                    els.resLandingSub.className = 'text-[10px] text-amber-700 font-mono font-bold leading-tight';
+                } else {
+                    els.resLandingLabel.textContent = 'แรงตีจริงบนเกจ (หลา)';
+                    const postSpinFmt = `${postSpinOffsetFromPin >= 0 ? '+' : ''}${postSpinOffsetFromPin.toFixed(2)}y`;
+                    els.resLandingSub.textContent = `โดนพื้นสุดท้าย +${finalGroundTouchPastPin.toFixed(2)}y • หลังสปิน ${postSpinFmt}`;
+                    els.resLandingSub.className = 'text-[10px] text-cyan-700 font-mono font-bold leading-tight';
+                }
+
+                const absSquares = Math.abs(totalAimGreenSquares);
+                els.resLineOffset.textContent = absSquares.toFixed(2);
+                if (absSquares < 0.02) {
+                    els.resLineDir.textContent = 'ตรงหลุม (0.00 ช่องบนกรีน)';
+                    els.resLineDir.className = 'text-[10px] text-slate-600 font-semibold';
+                } else if (totalAimGreenSquares < 0) {
+                    els.resLineDir.textContent = `เผื่อซ้าย ${absSquares.toFixed(2)} ช่องบนกรีน`;
+                    els.resLineDir.className = 'text-[10px] text-cyan-700 font-bold';
+                } else {
+                    els.resLineDir.textContent = `เผื่อขวา ${absSquares.toFixed(2)} ช่องบนกรีน`;
+                    els.resLineDir.className = 'text-[10px] text-amber-700 font-bold';
+                }
+
+                if (isDunkShot) {
+                    els.resSpinLabel.textContent = 'โหมดลูกดั๊ง (Dunk)';
+                    els.resSpinValue.textContent = `สปิน ${activeSpinValue}`;
+                } else if (isTomahawkShot) {
+                    els.resSpinLabel.textContent = 'โหมดโทมาฮอว์ค';
+                    els.resSpinValue.textContent = `ไลน์ ≥+${lineLandingPastPin.toFixed(2)}y`;
+                } else if (isSpikeShot) {
+                    els.resSpinLabel.textContent = 'โหมดสไปค์ (Spike)';
+                    els.resSpinValue.textContent = `ตก ≥+${finalGroundTouchPastPin.toFixed(2)}y`;
+                } else {
+                    els.resSpinLabel.textContent = 'การกระดอน & สปิน';
+                    els.resSpinValue.textContent = `สปิน ${activeSpinValue}`;
+                }
+                els.resSpinSub.textContent = bounceSummaryText;
+
+                const fmtSignedSquares = (v) => (Math.abs(v) < 0.005 ? '0.00' : `${v > 0 ? '+' : ''}${v.toFixed(2)}`);
+                els.lineFromWind.textContent = fmtSignedSquares(windPushGreenSquares);
+                els.lineFromSlope.textContent = fmtSignedSquares(slopePushGreenSquares);
+
+                if (hMeters > 0.005) {
+                    els.elevationModeBadge.textContent = `สูงกว่า (+${hMeters.toFixed(2)}m) • มุมตก ${effectiveDescentDeg.toFixed(1)}°`;
+                    els.elevationModeBadge.className = 'text-[10px] px-2 py-0.5 rounded bg-amber-50 text-amber-800 border border-amber-200 font-mono font-semibold';
+                } else if (hMeters < -0.005) {
+                    els.elevationModeBadge.textContent = `ต่ำกว่า (${hMeters.toFixed(2)}m) • มุมตก ${effectiveDescentDeg.toFixed(1)}°`;
+                    els.elevationModeBadge.className = 'text-[10px] px-2 py-0.5 rounded bg-cyan-50 text-cyan-800 border border-cyan-200 font-mono font-semibold';
+                } else {
+                    els.elevationModeBadge.textContent = `พื้นระดับ (0.0m) • มุมตก ${effectiveDescentDeg.toFixed(1)}°`;
+                    els.elevationModeBadge.className = 'text-[10px] px-2 py-0.5 rounded bg-white text-slate-700 border border-slate-200 font-mono font-semibold';
+                }
+
+                const clampedBarPct = hasClubMax ? Math.min(100, Math.max(0, rawPowerPct)) : 0;
+                els.powerBarFill.style.width = `${clampedBarPct}%`;
+                els.powerBarMarker.style.left = `calc(${clampedBarPct}% - 2px)`;
+                if (hasClubMax && rawPowerPct > 100.05) {
+                    els.powerBarFill.className = 'h-full rounded-md bg-gradient-to-r from-amber-500 to-rose-600 transition-all duration-150';
+                } else {
+                    els.powerBarFill.className = 'h-full rounded-md bg-gradient-to-r from-cyan-500 via-emerald-500 to-amber-500 transition-all duration-150';
+                }
+            } catch (err) {
+                console.error('Shot calculation error:', err);
+            }
+        }
+
+        function updateSlopeHint() {
+            const val = clampNum(parseFloat(els.inputSlope.value), -45, 45, 0);
+            if (val === 0) {
+                els.slopeDirectionHint.textContent = 'ลูกตั้งตรง (0°)';
+                els.slopeDirectionHint.className = 'text-[10px] text-slate-500 mt-0.5';
+            } else if (val < 0) {
+                els.slopeDirectionHint.textContent = `ลูกเอียงซ้าย ${Math.abs(val).toFixed(1)}° (ไหลซ้าย)`;
+                els.slopeDirectionHint.className = 'text-[10px] text-cyan-400 mt-0.5 font-medium';
+            } else {
+                els.slopeDirectionHint.textContent = `ลูกเอียงขวา +${val.toFixed(1)}° (ไหลขวา)`;
+                els.slopeDirectionHint.className = 'text-[10px] text-amber-400 mt-0.5 font-medium';
+            }
+        }
+
+        function setClubSelection(clubKey) {
+            state.selectedClub = clubKey;
+            document.querySelectorAll('.club-btn').forEach(btn => {
+                const isSelected = btn.dataset.club === clubKey;
+                if (isSelected) {
+                    btn.className = 'club-btn active py-2.5 px-2 rounded-xl border-2 border-cyan-400 bg-cyan-500/20 text-center transition active:scale-95';
+                    btn.children[0].className = 'text-sm font-mono font-extrabold text-white';
+                    btn.children[1].className = 'text-xs font-mono text-cyan-300 font-semibold';
+                } else {
+                    btn.className = 'club-btn py-2.5 px-2 rounded-xl border border-slate-700 bg-slate-900/70 text-center transition active:scale-95 hover:border-slate-500';
+                    btn.children[0].className = 'text-sm font-mono font-extrabold text-slate-200';
+                    btn.children[1].className = 'text-xs font-mono text-slate-400';
+                }
+            });
+            calculateShot();
+        }
+
+        function syncPresetSurfaceActive(pct) {
+            document.querySelectorAll('.surface-btn').forEach(b => {
+                const match = parseFloat(b.dataset.pct) === pct;
+                b.className = match
+                    ? 'surface-btn active p-3 rounded-xl border-2 border-emerald-400 bg-emerald-500/15 text-left transition active:scale-95'
+                    : 'surface-btn p-3 rounded-xl border border-slate-700 bg-slate-900/70 text-left transition active:scale-95 hover:border-slate-500';
+            });
+        }
+
+        // --- Tactile Detent Lock (One-Way Snap to 45° with NO Pull-Back + Haptic + Subtle Click) ---
+        const DETENT_ANGLES = [0, 45, 90, 135, 180, 225, 270, 315];
+        const DETENT_ENTRY_THRESHOLD_DEG = 2.0;   // Snap onto 45° when within ±2°
+        const DETENT_RELEASE_THRESHOLD_DEG = 3.5; // Release cleanly once >3.5° away (no pull-back)
+
+        let detentFeedbackEnabled = true;
+        let detentSnapEnabled = true;
+        let audioCtx = null;
+        let lastTriggeredDetentDeg = null;
+        let activeLockedDetentDeg = null;
+
+        function normalizeDeg360(rad) {
+            const deg = rad * (180 / Math.PI);
+            return ((deg % 360) + 360) % 360;
+        }
+
+        function angularDiffDeg(a, b) {
+            let diff = Math.abs(((a - b) % 360 + 360) % 360);
+            if (diff > 180) diff = 360 - diff;
+            return diff;
+        }
+
+        function findNearestDetent(normDeg) {
+            let bestDetent = null;
+            let bestDist = Infinity;
+            for (const d of DETENT_ANGLES) {
+                const dist = angularDiffDeg(normDeg, d);
+                if (dist < bestDist) {
+                    bestDist = dist;
+                    bestDetent = d;
+                }
+            }
+            return { detent: bestDetent, dist: bestDist };
+        }
+
+        function applyDetentLock(rawRad, { bypassSnap = false } = {}) {
+            const rawDeg = rawRad * (180 / Math.PI);
+            const normRawDeg = ((rawDeg % 360) + 360) % 360;
+
+            if (!detentSnapEnabled || bypassSnap) {
+                if (activeLockedDetentDeg !== null) {
+                    const distFromLocked = angularDiffDeg(normRawDeg, activeLockedDetentDeg);
+                    if (distFromLocked > DETENT_RELEASE_THRESHOLD_DEG) {
+                        activeLockedDetentDeg = null;
+                    }
+                }
+                const snappedDeg = Math.round(rawDeg);
+                return (snappedDeg * Math.PI) / 180;
+            }
+
+            if (activeLockedDetentDeg !== null) {
+                const distFromLocked = angularDiffDeg(normRawDeg, activeLockedDetentDeg);
+                if (distFromLocked <= DETENT_RELEASE_THRESHOLD_DEG) {
+                    return (activeLockedDetentDeg * Math.PI) / 180;
+                }
+                activeLockedDetentDeg = null;
+                const freeDeg = Math.round(rawDeg);
+                return (freeDeg * Math.PI) / 180;
+            }
+
+            const { detent, dist } = findNearestDetent(normRawDeg);
+            if (detent !== null && dist <= DETENT_ENTRY_THRESHOLD_DEG) {
+                activeLockedDetentDeg = detent;
+                return (detent * Math.PI) / 180;
+            }
+
+            const freeDeg = Math.round(rawDeg);
+            return (freeDeg * Math.PI) / 180;
+        }
+
+        function playTactileClick(isCardinalAxis) {
+            if (!detentFeedbackEnabled) return;
+            try {
+                const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+                if (!AudioContextClass) return;
+                if (!audioCtx) {
+                    audioCtx = new AudioContextClass();
+                }
+                if (audioCtx.state === 'suspended') {
+                    audioCtx.resume().catch(() => {});
+                }
+
+                const now = audioCtx.currentTime;
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+
+                osc.type = 'triangle';
+                const startFreq = isCardinalAxis ? 1180 : 880;
+                const endFreq = isCardinalAxis ? 340 : 260;
+                osc.frequency.setValueAtTime(startFreq, now);
+                osc.frequency.exponentialRampToValueAtTime(endFreq, now + 0.022);
+
+                const peakGain = isCardinalAxis ? 0.09 : 0.06;
+                gain.gain.setValueAtTime(0.0001, now);
+                gain.gain.linearRampToValueAtTime(peakGain, now + 0.002);
+                gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.026);
+
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+
+                osc.start(now);
+                osc.stop(now + 0.03);
+            } catch (err) {
+                // Ignore audio errors if blocked by browser policy
+            }
+        }
+
+        function triggerDeviceVibration(isCardinalAxis) {
+            if (!detentFeedbackEnabled) return;
+            try {
+                if (typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function') {
+                    navigator.vibrate(isCardinalAxis ? 18 : 12);
+                }
+            } catch (err) {
+                // Ignore vibration errors on unsupported devices
+            }
+        }
+
+        function checkAndFireDetentFeedback(rad) {
+            const normDeg = Math.round(normalizeDeg360(rad)) % 360;
+            const matchedDetent = DETENT_ANGLES.includes(normDeg) ? normDeg : null;
+
+            if (matchedDetent === null) {
+                lastTriggeredDetentDeg = null;
+                return;
+            }
+
+            if (lastTriggeredDetentDeg !== matchedDetent) {
+                lastTriggeredDetentDeg = matchedDetent;
+                const isCardinal = matchedDetent % 90 === 0;
+                triggerDeviceVibration(isCardinal);
+                playTactileClick(isCardinal);
+            }
+        }
+
+        function bindEventListeners() {
+            els.input1WMax.addEventListener('input', () => {
+                const raw = els.input1WMax.value.trim();
+                state.base1W = raw === '' ? 0.0 : clampNum(parseFloat(raw), 0, 450, 0.0);
+                calculateShot();
+            });
+            els.input1WMax.addEventListener('change', () => {
+                const raw = els.input1WMax.value.trim();
+                const clamped = raw === '' ? 0.0 : clampNum(parseFloat(raw), 0, 450, 0.0);
+                state.base1W = clamped;
+                els.input1WMax.value = String(clamped);
+                calculateShot();
+            });
+
+            document.querySelectorAll('.club-btn').forEach(btn => {
+                btn.addEventListener('click', () => setClubSelection(btn.dataset.club));
+            });
+
+            els.quickSwitch1WBtn.addEventListener('click', () => setClubSelection('1W'));
+
+            document.querySelectorAll('.shot-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    state.shotType = btn.dataset.shot;
+                    document.querySelectorAll('.shot-btn').forEach(b => {
+                        b.className = 'shot-btn py-2 px-1 rounded-xl text-xs font-semibold border border-slate-700 bg-slate-900/70 text-slate-400 hover:text-slate-200 transition active:scale-95';
+                    });
+                    btn.className = 'shot-btn active py-2 px-1 rounded-xl text-xs font-semibold border border-cyan-400 bg-cyan-500/20 text-cyan-300 transition active:scale-95';
+                    calculateShot();
+                });
+            });
+
+            document.querySelectorAll('.landing-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    state.landingMode = btn.dataset.landing;
+                    document.querySelectorAll('.landing-btn').forEach(b => {
+                        b.className = 'landing-btn py-2.5 px-3 rounded-xl border border-slate-700 bg-slate-900/70 text-slate-400 text-xs font-semibold flex items-center justify-center gap-1.5 transition active:scale-95 hover:text-slate-200';
+                    });
+                    if (state.landingMode === 'dunk') {
+                        btn.className = 'landing-btn active py-2.5 px-3 rounded-xl border border-emerald-400 bg-emerald-500/20 text-emerald-200 text-xs font-semibold flex items-center justify-center gap-1.5 transition active:scale-95';
+                    } else {
+                        btn.className = 'landing-btn active py-2.5 px-3 rounded-xl border border-violet-400 bg-violet-500/20 text-violet-200 text-xs font-semibold flex items-center justify-center gap-1.5 transition active:scale-95';
+                    }
+                    calculateShot();
+                });
+            });
+
+            els.inputWindSpeed.addEventListener('input', () => {
+                state.windSpeed = clampNum(parseFloat(els.inputWindSpeed.value), 0, 30, 0);
+                calculateShot();
+            });
+            els.inputWindSpeed.addEventListener('change', () => {
+                const clamped = clampNum(parseFloat(els.inputWindSpeed.value), 0, 30, 0);
+                state.windSpeed = clamped;
+                els.inputWindSpeed.value = String(clamped);
+                calculateShot();
+            });
+
+            els.inputDistance.addEventListener('input', () => {
+                state.distance = clampNum(parseFloat(els.inputDistance.value), 0, 1000, 0);
+                calculateShot();
+            });
+            els.inputDistance.addEventListener('change', () => {
+                const clamped = clampNum(parseFloat(els.inputDistance.value), 0, 1000, 0);
+                state.distance = clamped;
+                els.inputDistance.value = clamped.toFixed(2);
+                calculateShot();
+            });
+
+            els.inputHeight.addEventListener('input', () => {
+                state.height = clampNum(parseFloat(els.inputHeight.value), -200, 200, 0);
+                calculateShot();
+            });
+            els.inputHeight.addEventListener('change', () => {
+                const clamped = clampNum(parseFloat(els.inputHeight.value), -200, 200, 0);
+                state.height = clamped;
+                els.inputHeight.value = clamped.toFixed(2);
+                calculateShot();
+            });
+
+            els.toggleHeightSign.addEventListener('click', () => {
+                const cur = clampNum(parseFloat(els.inputHeight.value), -200, 200, 0);
+                const flipped = cur === 0 ? -1 : clampNum(-cur, -200, 200, 0);
+                els.inputHeight.value = flipped.toFixed(2);
+                state.height = flipped;
+                calculateShot();
+            });
+
+            els.inputSlope.addEventListener('input', () => {
+                state.slopeDeg = clampNum(parseFloat(els.inputSlope.value), -45, 45, 0);
+                updateSlopeHint();
+                calculateShot();
+            });
+            els.inputSlope.addEventListener('change', () => {
+                if (els.inputSlope.value.trim() === '') {
+                    state.slopeDeg = 0;
+                    updateSlopeHint();
+                    calculateShot();
+                    return;
+                }
+                const clamped = clampNum(parseFloat(els.inputSlope.value), -45, 45, 0);
+                state.slopeDeg = clamped;
+                els.inputSlope.value = clamped.toFixed(1);
+                updateSlopeHint();
+                calculateShot();
+            });
+
+            els.toggleSlopeSign.addEventListener('click', () => {
+                const cur = clampNum(parseFloat(els.inputSlope.value), -45, 45, 0);
+                const flipped = cur === 0 ? -1 : clampNum(-cur, -45, 45, 0);
+                els.inputSlope.value = flipped.toFixed(1);
+                state.slopeDeg = flipped;
+                updateSlopeHint();
+                calculateShot();
+            });
+
+            els.clearSlopeBtn.addEventListener('click', () => {
+                els.inputSlope.value = '';
+                state.slopeDeg = 0;
+                updateSlopeHint();
+                calculateShot();
+            });
+
+            els.inputLandingMargin.addEventListener('input', () => {
+                state.landingMarginYards = clampNum(parseFloat(els.inputLandingMargin.value), 0.5, 5.0, 2.00);
+                calculateShot();
+            });
+            els.inputLandingMargin.addEventListener('change', () => {
+                const clamped = clampNum(parseFloat(els.inputLandingMargin.value), 0.5, 5.0, 2.00);
+                state.landingMarginYards = clamped;
+                els.inputLandingMargin.value = clamped.toFixed(2);
+                calculateShot();
+            });
+
+            // Field calibration ("ปรับจูนหน้างาน") is disabled; lock multiplier to 1.00x so total is 1.18x
+            els.inputGridScale.disabled = true;
+            els.inputGridScale.value = '1.00';
+
+            els.resetCalibBtn.addEventListener('click', () => {
+                state.landingMarginYards = 2.00;
+                state.gridScaleMult = 1.00;
+                els.inputLandingMargin.value = '2.00';
+                els.inputGridScale.value = '1.00';
+                calculateShot();
+            });
+
+            document.querySelectorAll('.surface-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const pct = clampNum(parseFloat(btn.dataset.pct), 50, 100, 100);
+                    state.surfacePct = pct;
+                    els.inputCustomSurface.value = String(pct);
+                    syncPresetSurfaceActive(pct);
+                    calculateShot();
+                });
+            });
+
+            els.inputCustomSurface.addEventListener('input', () => {
+                const pct = clampNum(parseFloat(els.inputCustomSurface.value), 50, 100, 100);
+                state.surfacePct = pct;
+                syncPresetSurfaceActive(pct);
+                calculateShot();
+            });
+            els.inputCustomSurface.addEventListener('change', () => {
+                const pct = clampNum(parseFloat(els.inputCustomSurface.value), 50, 100, 100);
+                state.surfacePct = pct;
+                els.inputCustomSurface.value = String(pct);
+                syncPresetSurfaceActive(pct);
+                calculateShot();
+            });
+
+            document.querySelectorAll('.weather-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    state.weather = btn.dataset.weather;
+                    document.querySelectorAll('.weather-btn').forEach(b => {
+                        b.className = 'weather-btn py-2.5 px-3 rounded-xl border border-slate-700 bg-slate-900/70 flex items-center justify-center gap-2 transition active:scale-95 hover:border-slate-500';
+                    });
+                    btn.className = 'weather-btn active py-2.5 px-3 rounded-xl border-2 border-cyan-400 bg-cyan-500/15 flex items-center justify-center gap-2 transition active:scale-95';
+                    calculateShot();
+                });
+            });
+
+            els.resetBtn.addEventListener('click', () => {
+                state.base1W = 0.0;
+                state.selectedClub = '1W';
+                state.shotType = 'normal';
+                state.landingMode = 'backspin';
+                state.distance = 260.00;
+                state.height = 0.00;
+                state.slopeDeg = 0.0;
+                state.windSpeed = 1.0;
+                state.mathAngleRad = Math.PI / 2;
+                state.surfacePct = 100;
+                state.weather = 'clear';
+                state.landingMarginYards = 2.00;
+                state.gridScaleMult = 1.00;
+
+                els.input1WMax.value = '0';
+                els.inputDistance.value = '260.00';
+                els.inputHeight.value = '0.00';
+                els.inputSlope.value = '';
+                els.inputWindSpeed.value = '1';
+                els.inputCustomSurface.value = '100';
+                els.inputLandingMargin.value = '2.00';
+                els.inputGridScale.value = '1.00';
+
+                setClubSelection('1W');
+                document.querySelectorAll('.shot-btn').forEach(b => {
+                    b.className = b.dataset.shot === 'normal'
+                        ? 'shot-btn active py-2 px-1 rounded-xl text-xs font-semibold border border-cyan-400 bg-cyan-500/20 text-cyan-300 transition active:scale-95'
+                        : 'shot-btn py-2 px-1 rounded-xl text-xs font-semibold border border-slate-700 bg-slate-900/70 text-slate-400 hover:text-slate-200 transition active:scale-95';
+                });
+                document.querySelectorAll('.landing-btn').forEach(b => {
+                    b.className = b.dataset.landing === 'backspin'
+                        ? 'landing-btn active py-2.5 px-3 rounded-xl border border-violet-400 bg-violet-500/20 text-violet-200 text-xs font-semibold flex items-center justify-center gap-1.5 transition active:scale-95'
+                        : 'landing-btn py-2.5 px-3 rounded-xl border border-slate-700 bg-slate-900/70 text-slate-400 text-xs font-semibold flex items-center justify-center gap-1.5 transition active:scale-95 hover:text-slate-200';
+                });
+                syncPresetSurfaceActive(100);
+                document.querySelectorAll('.weather-btn').forEach(b => {
+                    b.className = b.dataset.weather === 'clear'
+                        ? 'weather-btn active py-2.5 px-3 rounded-xl border-2 border-cyan-400 bg-cyan-500/15 flex items-center justify-center gap-2 transition active:scale-95'
+                        : 'weather-btn py-2.5 px-3 rounded-xl border border-slate-700 bg-slate-900/70 flex items-center justify-center gap-2 transition active:scale-95 hover:border-slate-500';
+                });
+
+                updateSlopeHint();
+                drawWindWheel();
+                calculateShot();
+            });
+
+            const snapBtn = document.getElementById('snapDetentToggleBtn');
+            if (snapBtn) {
+                snapBtn.addEventListener('click', () => {
+                    detentSnapEnabled = !detentSnapEnabled;
+                    snapBtn.setAttribute('aria-pressed', String(detentSnapEnabled));
+                    if (detentSnapEnabled) {
+                        snapBtn.textContent = '📌 ล็อก 45°: เปิด';
+                        snapBtn.className = 'px-2.5 py-1 rounded-lg bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 text-[11px] font-semibold transition active:scale-95';
+                        activeLockedDetentDeg = null;
+                        state.mathAngleRad = applyDetentLock(state.mathAngleRad, { bypassSnap: false });
+                        checkAndFireDetentFeedback(state.mathAngleRad);
+                        drawWindWheel();
+                        calculateShot();
+                    } else {
+                        snapBtn.textContent = '📌 ล็อก 45°: ปิด';
+                        snapBtn.className = 'px-2.5 py-1 rounded-lg bg-slate-800 text-slate-400 border border-slate-700 text-[11px] font-semibold transition active:scale-95';
+                        activeLockedDetentDeg = null;
+                    }
+                });
+            }
+
+            const hapticBtn = document.getElementById('hapticSoundToggleBtn');
+            if (hapticBtn) {
+                hapticBtn.addEventListener('click', () => {
+                    detentFeedbackEnabled = !detentFeedbackEnabled;
+                    hapticBtn.setAttribute('aria-pressed', String(detentFeedbackEnabled));
+                    if (detentFeedbackEnabled) {
+                        hapticBtn.textContent = '🔊 สั่น + คลิก: เปิด';
+                        hapticBtn.className = 'px-2.5 py-1 rounded-lg bg-cyan-500/20 text-cyan-300 border border-cyan-500/40 text-[11px] font-semibold transition active:scale-95';
+                        lastTriggeredDetentDeg = null;
+                        checkAndFireDetentFeedback(state.mathAngleRad);
+                    } else {
+                        hapticBtn.textContent = '🔇 สั่น + คลิก: ปิด';
+                        hapticBtn.className = 'px-2.5 py-1 rounded-lg bg-slate-800 text-slate-400 border border-slate-700 text-[11px] font-semibold transition active:scale-95';
+                    }
+                });
+            }
+
+            window.addEventListener('resize', drawWindWheel);
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            setupWindWheelInteractions();
+            bindEventListeners();
+            updateSlopeHint();
+            drawWindWheel();
+            calculateShot();
+        });
+    </script>
+</body>
+</html>
